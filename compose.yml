@@ -24,7 +24,6 @@ services:
     image: gitea/gitea:latest
     networks:
       - nginx-network
-    restart: always
     container_name: gitea
 
     volumes:
@@ -39,7 +38,6 @@ services:
     image: vaultwarden/server:latest
     networks:
       - nginx-network
-    restart: always
     container_name: vaultwarden
 
     volumes:
@@ -70,12 +68,11 @@ services:
     image: mattermost/mattermost-enterprise-edition:9.11.2
     networks:
       - nginx-network
-    # restart: unless-stopped
     container_name: mattermost
 
     security_opt:
       - no-new-privileges:true
-    read_only: false
+
     tmpfs:
       - /tmp
     volumes:
@@ -146,3 +143,4 @@ volumes:
 networks:
   nginx-network:
     driver: overlay
+    attachable: true
