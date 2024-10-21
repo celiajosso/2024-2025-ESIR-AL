@@ -1,6 +1,12 @@
-<a href="http://localhost" target="_blank">Ici</a>
-<a href="http://gitea.localhost" target="_blank">Gitea</a>
-<a href="http://mattermost.localhost" target="_blank">Matermost</a>
-<a href="http://memos.localhost" target="_blank">Memos</a>
-<a href="http://vaultwarden.localhost" target="_blank">Vaultwarden</a>
-<a href="http://owncloud.localhost" target="_blank">Owncloud</a>
+<script>
+    function redirect(sub){
+        window.location.host = `${sub}.${window.location.host}`
+    }
+</script>
+
+<a href="javascript:redirect('')"  >Ici</a>
+<a href="javascript:redirect('gitea')"  >Gitea</a>
+<a href="javascript:redirect('matermost')"  >Matermost</a>
+<a href="javascript:redirect('memos')"  >Memos</a>
+<a href="javascript:redirect('vaultwarden')"  >Vaultwarden</a>
+<a href="javascript:redirect('owncloud')"  >Owncloud</a>

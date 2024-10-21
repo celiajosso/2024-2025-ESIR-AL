@@ -2,9 +2,6 @@ services:
 
   owncloud:
     image: owncloud/server
-    networks:
-      - nginx-network
-    container_name: owncloud
     volumes:
       - type: volume
         source: owncloud-volume
@@ -12,9 +9,6 @@ services:
 
   memos:
     image: neosmemo/memos:stable
-    networks:
-      - nginx-network
-    container_name: memos
     volumes:
       - type: volume
         source: memos-volume
@@ -22,9 +16,6 @@ services:
 
   gitea:
     image: gitea/gitea:latest
-    networks:
-      - nginx-network
-    container_name: gitea
 
     volumes:
       - gitea1-volume:/var/lib/gitea
@@ -36,39 +27,22 @@ services:
 
   vaultwarden:
     image: vaultwarden/server:latest
-    networks:
-      - nginx-network
-    container_name: vaultwarden
 
     volumes:
       - vaultwarden-volume:/data
 
   postgres:
-    image: postgres:13-alpine
-    container_name: postgres
-    networks:
-      - nginx-network
-    security_opt:
-      - no-new-privileges:true
-    tmpfs:
-      - /tmp
-      - /var/run/postgresql
+    image: postgres:17-alpine
+
     volumes:
       - postgres-volume:/var/lib/postgresql/data
     environment:
-      - TZ=UTC
-      # necessary Postgres options/variables
       - POSTGRES_USER=mmuser
       - POSTGRES_PASSWORD=mmuser_password
       - POSTGRES_DB=mattermost
 
   mattermost:
-    depends_on:
-      - postgres
     image: mattermost/mattermost-enterprise-edition:9.11.2
-    networks:
-      - nginx-network
-    container_name: mattermost
 
     security_opt:
       - no-new-privileges:true
@@ -83,27 +57,23 @@ services:
 
       # necessary Mattermost options/variables (see env.example)
       - MM_SQLSETTINGS_DRIVERNAME=postgres
-      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@postgres:5432/mattermost?sslmode=disable&connect_timeout=10
+      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@tasks.postgres:5432/mattermost?sslmode=disable&connect_timeout=10
 
       # necessary for bleve
       - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
 
       # additional settings
-      - MM_SERVICESETTINGS_SITEURL=http://localhost
+      - MM_SERVICESETTINGS_SITEURL=https://mattermost.esir.aquabx.ovh
     ports:
       - 8443:8443/udp
       - 8443:8443/tcp
-  
   hugo:
-    image: hugomods/hugo:exts-non-root
-    networks:
-      - nginx-network
+    image: hugomods/hugo:exts
     deploy:  
       placement:  
           constraints:  
             - node.role == manager
     command: server -D
-    container_name: hugo
 
     volumes:
       - ./hugo:/src
@@ -111,8 +81,6 @@ services:
 
   nginx:
     image: nginx:1-alpine
-    networks:
-      - nginx-network
     deploy:  
       placement:  
           constraints:  
@@ -125,14 +93,15 @@ services:
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       - ./ssl:/etc/ssl
-    
-    depends_on:
-      -  owncloud
-      -  memos
-      -  gitea
-      -  hugo
-      -  vaultwarden
-      -  mattermost
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.1
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    command: ["start-dev", "--proxy-headers", "xforwarded"]
+
+
 
 volumes:
   owncloud-volume:
@@ -146,9 +115,3 @@ volumes:
   mattermost-volume:
   timezone-volume:
   localtime-volume:
-
-
-networks:
-  nginx-network:
-    driver: overlay
-    attachable: true
