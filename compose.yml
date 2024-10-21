@@ -1,0 +1,123 @@
+services:
+
+  owncloud:
+    image: owncloud/server
+    container_name: owncloud
+    volumes:
+      - type: volume
+        source: owncloud-volume
+        target: /mnt/data/
+
+  memos:
+    image: neosmemo/memos:stable
+    container_name: memos
+    volumes:
+      - type: volume
+        source: memos-volume
+        target: /var/opt/memos
+
+  gitea:
+    image: gitea/gitea:latest
+    restart: always
+    container_name: gitea
+
+    volumes:
+      - gitea1-volume:/var/lib/gitea
+      - gitea2-volume:/etc/gitea
+      - timezone-volume:/etc/timezone:ro
+      - localtime-volume:/etc/localtime:ro
+    ports:
+      - "2222:2222"
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+    restart: always
+    container_name: vaultwarden
+
+    volumes:
+      - vaultwarden-volume:/data
+
+  postgres:
+    image: postgres:13-alpine
+    container_name: postgres
+
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql
+    volumes:
+      - postgres-volume:/var/lib/postgresql/data
+    environment:
+      - TZ=UTC
+      # necessary Postgres options/variables
+      - POSTGRES_USER=mmuser
+      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_DB=mattermost
+
+  mattermost:
+    depends_on:
+      - postgres
+    image: mattermost/mattermost-enterprise-edition:9.11.2
+    # restart: unless-stopped
+    container_name: mattermost
+
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    read_only: false
+    tmpfs:
+      - /tmp
+    volumes:
+      - mattermost-volume:/mattermost
+    environment:
+      # timezone inside container
+      - TZ=UTC
+
+      # necessary Mattermost options/variables (see env.example)
+      - MM_SQLSETTINGS_DRIVERNAME=postgres
+      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@postgres:5432/mattermost?sslmode=disable&connect_timeout=10
+
+      # necessary for bleve
+      - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
+
+      # additional settings
+      - MM_SERVICESETTINGS_SITEURL=http://localhost
+    ports:
+      - 8443:8443/udp
+      - 8443:8443/tcp
+  
+  hugo:
+    image: hugomods/hugo:exts-non-root
+    command: server -D
+    container_name: hugo
+
+    volumes:
+      - ./hugo:/src
+      - hugo2-volume:/tmp/hugo_cache
+
+  nginx:
+    image: nginx:1-alpine
+    ports:
+      - 80:80
+      - 443:443
+    environment:
+      - DOMAIN=localhost
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - ./ssl:/etc/ssl
+
+volumes:
+  owncloud-volume:
+  memos-volume:
+  gitea1-volume:
+  gitea2-volume:
+  hugo1-volume:
+  hugo2-volume:
+  vaultwarden-volume:
+  postgres-volume:
+  mattermost-volume:
+  timezone-volume:
+  localtime-volume:
