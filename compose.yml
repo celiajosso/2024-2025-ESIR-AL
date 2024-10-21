@@ -43,7 +43,6 @@ services:
 
     security_opt:
       - no-new-privileges:true
-    pids_limit: 100
     read_only: true
     tmpfs:
       - /tmp
@@ -66,7 +65,6 @@ services:
 
     security_opt:
       - no-new-privileges:true
-    pids_limit: 200
     read_only: false
     tmpfs:
       - /tmp
