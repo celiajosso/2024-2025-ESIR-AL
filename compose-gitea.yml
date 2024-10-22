@@ -22,4 +22,5 @@ services:
 
 volumes:
   db-gitea-volume:
-  gitea-volume:
+  gitea1-volume:
+  gitea2-volume:

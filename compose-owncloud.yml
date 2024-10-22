@@ -7,17 +7,17 @@ services:
         source: owncloud-volume
         target: /mnt/data/
 
-  db-owmcloud:
+  db-owncloud:
     image: postgres:17-alpine
 
     volumes:
-      - db-owmcloud-volume:/var/lib/postgresql/data
+      - db-owncloud-volume:/var/lib/postgresql/data
     environment:
       - POSTGRES_USER=mmuser
       - POSTGRES_PASSWORD=mmuser_password
-      - POSTGRES_DB=owmcloud
+      - POSTGRES_DB=owncloud
 
 
 volumes:
-  db-owmcloud-volume:
-  owmcloud-volume:
+  db-owncloud-volume:
+  owncloud-volume:
