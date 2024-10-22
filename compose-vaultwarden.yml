@@ -3,6 +3,9 @@ services:
   vaultwarden:
     image: vaultwarden/server:latest
 
+    environment:
+    - DATABASE_URL=postgresql://vaultwarden-user:vaultwarden-password@5432/vaultwarden
+
     volumes:
       - vaultwarden-volume:/data
 
@@ -12,8 +15,8 @@ services:
     volumes:
       - db-vaultwarden-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_USER=vaultwarden-user
+      - POSTGRES_PASSWORD=vaultwarden-password
       - POSTGRES_DB=vaultwarden
 
 volumes:

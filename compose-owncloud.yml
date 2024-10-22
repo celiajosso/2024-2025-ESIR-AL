@@ -6,6 +6,13 @@ services:
       - type: volume
         source: owncloud-volume
         target: /mnt/data/
+    environment:
+      - OWNCLOUD_DB_USERNAME=owncloud-user
+      - OWNCLOUD_DB_PASSWORD=owncloud-password
+      - OWNCLOUD_DB_NAME=owncloud
+      - OWNCLOUD_DB_TYPE=postgres
+      - OWNCLOUD_DB_HOST=tasks.db-owncloud
+
 
   db-owncloud:
     image: postgres:17-alpine
@@ -13,8 +20,8 @@ services:
     volumes:
       - db-owncloud-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_USER=owncloud-user
+      - POSTGRES_PASSWORD=owncloud-password
       - POSTGRES_DB=owncloud
 
 

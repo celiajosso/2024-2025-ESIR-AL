@@ -3,6 +3,12 @@ services:
   gitea:
     image: gitea/gitea:latest
 
+    environment:
+      - GITEA__database__DB_TYPE=postgres
+      - GITEA__database__HOST=tasks.db-gitea:5432
+      - GITEA__database__NAME=gitea
+      - GITEA__database__USER=gitea
+      - GITEA__database__PASSWD=gitea
     volumes:
       - gitea1-volume:/var/lib/gitea
       - gitea2-volume:/etc/gitea
@@ -16,8 +22,8 @@ services:
     volumes:
       - db-gitea-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_USER=gitea-user
+      - POSTGRES_PASSWORD=gitea-password
       - POSTGRES_DB=gitea
 
 volumes:

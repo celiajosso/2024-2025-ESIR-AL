@@ -2,6 +2,9 @@ services:
 
   memos:
     image: neosmemo/memos:stable
+    environment:
+      - MEMOS_DRIVER=postgres
+      - MEMOS_DSN=memos-user:memos-password@tcp(localhost)/memos_prod
     volumes:
       - type: volume
         source: memos-volume
@@ -13,9 +16,9 @@ services:
     volumes:
       - db-memos-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
-      - POSTGRES_DB=mattermost
+      - POSTGRES_USER=memos-user
+      - POSTGRES_PASSWORD=memos-password
+      - POSTGRES_DB=memos
 
 
 volumes:
