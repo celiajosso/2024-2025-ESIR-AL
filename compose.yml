@@ -35,6 +35,10 @@ services:
 
   certbot:
     image: certbot/certbot:latest
+    deploy:  
+      placement:  
+          constraints:  
+            - node.role == manager
     command: >-
              certonly --reinstall --webroot --webroot-path=/var/www/certbot
              --email tom.chauvel@hotmail.com --agree-tos --no-eff-email
