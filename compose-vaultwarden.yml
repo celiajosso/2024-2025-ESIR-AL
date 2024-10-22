@@ -1,0 +1,21 @@
+services:
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+
+    volumes:
+      - vaultwarden-volume:/data
+
+  db-vaultwarden:
+    image: postgres:17-alpine
+
+    volumes:
+      - db-vaultwarden-volume:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=mmuser
+      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_DB=vaultwarden
+
+volumes:
+  db-vaultwarden-volume:
+  vaultwarden-volume:

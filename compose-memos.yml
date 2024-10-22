@@ -1,0 +1,23 @@
+services:
+
+  memos:
+    image: neosmemo/memos:stable
+    volumes:
+      - type: volume
+        source: memos-volume
+        target: /var/opt/memos
+
+  db-memos:
+    image: postgres:17-alpine
+
+    volumes:
+      - db-memos-volume:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=mmuser
+      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_DB=mattermost
+
+
+volumes:
+  db-memos-volume:
+  memos-volume:

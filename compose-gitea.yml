@@ -1,0 +1,25 @@
+services:
+
+  gitea:
+    image: gitea/gitea:latest
+
+    volumes:
+      - gitea1-volume:/var/lib/gitea
+      - gitea2-volume:/etc/gitea
+    ports:
+      - "2222:2222"
+
+
+  db-gitea:
+    image: postgres:17-alpine
+
+    volumes:
+      - db-gitea-volume:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=mmuser
+      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_DB=gitea
+
+volumes:
+  db-gitea-volume:
+  gitea-volume:

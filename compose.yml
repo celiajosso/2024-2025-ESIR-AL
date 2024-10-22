@@ -1,72 +1,5 @@
 services:
 
-  owncloud:
-    image: owncloud/server
-    volumes:
-      - type: volume
-        source: owncloud-volume
-        target: /mnt/data/
-
-  memos:
-    image: neosmemo/memos:stable
-    volumes:
-      - type: volume
-        source: memos-volume
-        target: /var/opt/memos
-
-  gitea:
-    image: gitea/gitea:latest
-
-    volumes:
-      - gitea1-volume:/var/lib/gitea
-      - gitea2-volume:/etc/gitea
-      - timezone-volume:/etc/timezone:ro
-      - localtime-volume:/etc/localtime:ro
-    ports:
-      - "2222:2222"
-
-  vaultwarden:
-    image: vaultwarden/server:latest
-
-    volumes:
-      - vaultwarden-volume:/data
-
-  postgres:
-    image: postgres:17-alpine
-
-    volumes:
-      - postgres-volume:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
-      - POSTGRES_DB=mattermost
-
-  mattermost:
-    image: mattermost/mattermost-enterprise-edition:9.11.2
-
-    security_opt:
-      - no-new-privileges:true
-
-    tmpfs:
-      - /tmp
-    volumes:
-      - mattermost-volume:/mattermost
-    environment:
-      # timezone inside container
-      - TZ=UTC
-
-      # necessary Mattermost options/variables (see env.example)
-      - MM_SQLSETTINGS_DRIVERNAME=postgres
-      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@tasks.postgres:5432/mattermost?sslmode=disable&connect_timeout=10
-
-      # necessary for bleve
-      - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
-
-      # additional settings
-      - MM_SERVICESETTINGS_SITEURL=https://mattermost.esir.aquabx.ovh
-    ports:
-      - 8443:8443/udp
-      - 8443:8443/tcp
   hugo:
     image: hugomods/hugo:exts
     deploy:  
@@ -77,8 +10,7 @@ services:
 
     volumes:
       - ./hugo:/src
-      - hugo2-volume:/tmp/hugo_cache
-
+  
   nginx:
     image: nginx:1-alpine
     deploy:  
@@ -101,17 +33,12 @@ services:
       - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
     command: ["start-dev", "--proxy-headers", "xforwarded"]
 
-
-
-volumes:
-  owncloud-volume:
-  memos-volume:
-  gitea1-volume:
-  gitea2-volume:
-  hugo1-volume:
-  hugo2-volume:
-  vaultwarden-volume:
-  postgres-volume:
-  mattermost-volume:
-  timezone-volume:
-  localtime-volume:
+  certbot:
+    image: certbot/certbot:latest
+    command: >-
+             certonly --reinstall --webroot --webroot-path=/var/www/certbot
+             --email tom.chauvel@hotmail.com --agree-tos --no-eff-email
+             -d esir.aquabx.ovh
+    volumes:
+      - ./etc/letsencrypt:/etc/letsencrypt # to modify later
+      - ./certbot/data:/var/www/certbot    # to modify later

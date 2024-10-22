@@ -1,0 +1,39 @@
+services:
+
+
+  db-mattermost:
+    image: postgres:17-alpine
+
+    volumes:
+      - db-mattermost-volume:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=mmuser
+      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_DB=mattermost
+
+  mattermost:
+    image: mattermost/mattermost-enterprise-edition:9.11.2
+
+    # security_opt:
+    #   - no-new-privileges:true
+
+    # tmpfs:
+    #   - /tmp
+    volumes:
+      - mattermost-volume:/mattermost
+    environment:
+      # bdd
+      - MM_SQLSETTINGS_DRIVERNAME=postgres
+      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@tasks.db-mattermost:5432/mattermost?sslmode=disable&connect_timeout=10
+
+      # necessary for bleve
+      - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
+
+      # url du site
+      - MM_SERVICESETTINGS_SITEURL=https://mattermost.esir.aquabx.ovh
+    ports:
+      - 8443:8443/udp
+      - 8443:8443/tcp
+volumes:
+  db-mattermost-volume:
+  mattermost-volume:
