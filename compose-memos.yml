@@ -1,10 +1,10 @@
 services:
 
   memos:
-    image: neosmemo/memos:stable
+    image: neosmemo/memos:latest
     environment:
       - MEMOS_DRIVER=postgres
-      - MEMOS_DSN=memos-user:memos-password@tcp(localhost)/memos_prod
+      - MEMOS_DSN=postgresql://memos-user:memos-password@tasks.db-memos:5432/memos?sslmode=disable
     volumes:
       - type: volume
         source: memos-volume
