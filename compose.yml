@@ -24,7 +24,22 @@ services:
       - DOMAIN=localhost
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
-      - ./ssl:/etc/ssl
+      - ./nginx/.htpasswd:/etc/nginx/.htpasswd
+      - ./acme.sh:/acme.sh
+
+  acme:
+    image: neilpang/acme.sh
+    volumes:
+      - ./acme.sh:/acme.sh
+    deploy:  
+      placement:  
+          constraints:  
+            - node.role == manager
+    # command: --cron
+
+    command: daemon
+    stdin_open: true
+    tty: true
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.1
@@ -33,16 +48,3 @@ services:
       - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
     command: ["start-dev", "--proxy-headers", "xforwarded"]
 
-  certbot:
-    image: certbot/certbot:latest
-    deploy:  
-      placement:  
-          constraints:  
-            - node.role == manager
-    command: >-
-             certonly --reinstall --webroot --webroot-path=/var/www/certbot
-             --email tom.chauvel@hotmail.com --agree-tos --no-eff-email
-             -d esir.aquabx.ovh
-    volumes:
-      - ./etc/letsencrypt:/etc/letsencrypt # to modify later
-      - ./certbot/data:/var/www/certbot    # to modify later
