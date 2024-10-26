@@ -102,41 +102,55 @@
 )
 #show link: underline
 
+#pagebreak()
 = Introduction
 Mission statement + objective + rules
 
+#pagebreak()
 = Part 1 : Selecting services
 
-do not forget to include link and the write better (example: table)
+Here are solutions we selected for the features based on our startup’s requirements.
 
-Feature
-Chosen service
-Why this choice ?
-Note taking
-Memos
+#table(
+  columns: (auto, auto, auto),
+  inset: 3pt,
 
+  [*Feature*], [*Chosen Service*], [*Why This Choice?*],
 
-File synchronization
-https://owncloud.com/
+  [Note-Taking], 
+  [#link("https://www.usememos.com/")[Memos]], 
+  [It is simple to use thanks to its markdown-based note-taking interface, and it is lightweight],
 
+  [File Synchronization], 
+  [#link("https://owncloud.com/")[OwnCloud]], 
+  [It supports a secured file synchronization across devices. We think that it is better than Nextcloud because it has a lighter setup and focuses mainly on file management and sync, which fits our primary needs.],
 
-Source code management
-https://about.gitea.com/
-because gitlab is too heavy
+  [Source Code Management], 
+  [#link("https://about.gitea.com/")[Gitea]], 
+  [Initially, we considered GitLab for its extensive features, but Gitea's is more lightweight. Furthermore, it is open-source, easy to set up, and supports Git-based version control.],
 
-Instant messaging/chat
-Matermost
-we wanted to use rocket.chat it does not work for arm…
+  [Instant Messaging/Chat], 
+  [#link("https://mattermost.com/")[Mattermost]], 
+  [We chose it over Rocket.Chat due to compatibility issues on ARM-based devices. It is a scalable and secured chat solution that supports both direct and group messaging.],
 
-Content management
-Hugo
+  [Content Management], 
+  [#link("https://gohugo.io/")[Hugo]], 
+  [It is exceptionally fast (quick deployment), it allows version control, and supports markdown. It permits to easily create a blog or static website without the overhead of a dynamic CMS.],
 
-(Shared) Password manager
-vaultwarden/server
+  [Photo Management], 
+  [#link("https://immich.app/")[Immich]], 
+  [It has a good photo management capabilities and allows smartphone syncing, easy access and secure storage.],
 
-Secure Connections (VPN)
-Wireguard
+  [(Shared) Password Manager], 
+  [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
+  [It is a lightweight Bitwarden fork for password management. It is efficient and self-hosted. It means that it requires fewer resources. It also allows secure storage and sharing of credentials among team members.],
 
+  [Secure Connections (VPN)], 
+  [#link("https://www.wireguard.com/")[WireGuard]], 
+  [It is lightweight and is able to offer high-speed connections with simple configuration. It provides encrypted remote access, so it ensures secure connections to internal services and protects data traffic.],
+)
+
+#pagebreak()
 = Part 2 : Deploying to Virtual Machines
 
 Securing with a reverse proxy
@@ -147,10 +161,8 @@ Basic auth with nginx
 Deploying to Virtual Machines
 
 attendu à la fin 
- _ vm3
-/
--> vm1           
-\_ vm2
+vm1 -> vm2 
+    -> vm3
 
 dans la vm1 on aurait nginx + quelques services et dans les autres vm, on a d’autres services
 
@@ -190,7 +202,7 @@ al-josso-chauvel-3.istic.univ-rennes1.fr
 148.60.11.59
 148.60.11.37
 148.60.11.76
-*.esir.aquabx.ovh
+??.esir.aquabx.ovh
 
 
 vm1 : nginx + hugo
@@ -207,12 +219,13 @@ Setting up domain names
 on a pris le domaine de tom déjà existant et on a fait un sous domaine pour notre appli
 
 
-
+#pagebreak()
 = Part 3 : Advanced services
 
-
+#pagebreak()
 = Conclusion
 
+#pagebreak()
 = Additionnal notes
 
 repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
