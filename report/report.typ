@@ -104,7 +104,39 @@
 
 #pagebreak()
 = Introduction
+#highlight("
 Mission statement + objective + rules
+repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
+")
+
+= Additional notes
+
+#highlight("
+readme
+
+il faudra squash les commits car les noms de commits sont pas fous et y'a une consigne dessus
+
+pour la doc : 
+- dire comment on a déployé les services
+- étapes pour reproduire le setup
+- statut du service : selected, deployed, configured, functional, secured, load-tested
+- functionalities in a single table: 
+  - Services or functionalities that work correctly.
+  - Services or functionalities that were attempted but don’t function correctly.
+  - Services or functionalities that were not implemented at all.
+  - Services or functionalities that have extra properties, like being secured or having been load-tested.
+
+- The architecture: A schema of your µ-services architecture that shows all services and their connections.
+- Any additional functionalities or configurations that you have provided.
+- ce serait dans le conclusion ça : Any feedback or improvements you’d like to propose to the Architecture Logiciel course and the project.
+
+- Security and optimization enhancements:
+  - container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
+- Demonstration: A brief video or live demo showing the services running and how they interact (if applicable).
+
+si on a le temps : 
+Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
+")
 
 #pagebreak()
 = Part 1 : Selecting services
@@ -153,15 +185,30 @@ Here are the services we selected for the features based on our startup’s requ
 #pagebreak()
 = Part 2 : Deploying to Virtual Machines
 
-_to talk about : SSH, VPN, VM, copying files, testing services, architecture (with vm) -> maybe schemas, reverse proxy (NGINX, subdomains, path, basic auth, domain names), SSL_
+Thanks to the ISTIC platform to create virtual machines, we will be using these to run the services we have chosen and distribute them to multiple different machines to perform load balancing or failover later.
+
+So we began this part by connecting us to the VM administration page here and create three initial virtual machines for our project. Here are the details about our VMs.
+
+#table(
+  columns: (auto, auto, auto),
+  align: horizon,
+  table.header(
+    [*VM Name*], [*Password*], [*IP address*],
+  ),
+  [al-josso-chauvel-1], [password-vm-1], [148.60.11.59],
+  [al-josso-chauvel-2], [password-vm-2], [148.60.11.37],
+  [al-josso-chauvel-3], [password-vm-3], [148.60.11.76],
+)
 
 == Setting up Docker Swarm
 
+#highlight("parler du script docker_install")
+
 To manage the services across multiple VMs, we initialized Docker Swarm. The swarm was initiated on VM1 and joined by VM2 and VM3 as worker nodes.
 
-To do that, we initialized Swarm on VM1 
+To do that, we initialized Swarm on VM1.
 
-```docker swarm init```
+``` docker swarm init```
 
 Then, we joined VM2 and VM3 to Swarm :
 
@@ -170,10 +217,42 @@ sudo docker swarm join --token
 SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
 ```
 
-Finally, we made a VM Setup as detailed below :
-   - VM1: Runs Nginx as a reverse proxy along with Hugo.
-   - VM2: Hosts Vaultwarden and Gitea.
-   - VM3: Hosts all remaining services.
+Finally, we made a VM Setup as detailed below to segment the services :
+
+#table(
+  columns: (auto, auto),
+  align: horizon,
+  table.header(
+    [*VM Name*], [*Services*],
+  ),
+  [al-josso-chauvel-1], [
+    - Runs Nginx as a reverse proxy
+      - Manages external traffic
+      - Directs requests to internal services
+    - Hugo
+  ],
+  [al-josso-chauvel-2], [
+    - Vaultwarden
+    - Gitea 
+  ],
+  [al-josso-chauvel-3], [All remaining services],
+)
+
+Concerning security layers, we have :
+
+#table(
+  columns: (auto, auto),
+  align: horizon,
+  table.header(
+    [*Security layer*], [*Functionality*],
+  ),
+  [VPN Access], [To secure inter-VM communication],
+  [SSH Access], [
+    - Managed via SSH keys for each VM
+    - To control remote access.
+  ],
+  [SSL with Nginx], [To ensure encrypted connections to all exposed services through subdomains.],
+)
 
 == Service Placement and Deployment
 
@@ -189,41 +268,19 @@ To secure the services with SSL, we used Certbot to generate certificates. The c
 
 == Setting Up Domain Names
 
-Using an existing domain from Tom, we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
+Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
+
+== Testing Deployed Services
+
+Once all services were deployed, we conducted a series of tests:
+- We ensured each service was accessible through its designated subdomain.
+- We confirmed that SSL certificates were correctly applied to each subdomain.
+- We verified that Nginx correctly routed traffic based on the subdomains
+- We verified that HTTP authentication is operational.
+- For each service, we verified that basic functionality were performed to confirm database connections and core operations.
 
 #pagebreak()
 = Part 3 : Advanced services
 
 #pagebreak()
 = Conclusion
-
-#pagebreak()
-= Additionnal notes
-
-
-Pour les VM du TP de AL :
-- VM1 :
-nom : al-josso-chauvel-1
-mdp : password-vm-1
-ip : 148.60.11.59
-
-- VM2 :
-nom : al-josso-chauvel-2
-mdp : password-vm-2
-ip : 148.60.11.37
-
-- VM3 :
-nom : al-josso-chauvel-3
-mdp : password-vm-3
-ip : 148.60.11.76
-
-Commande pour se connecter :
-ssh zprojet@<nom-vm>.istic.univ-rennes1.fr
-
-??.esir.aquabx.ovh
-
-repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
-
-to think about : 
-readme
-deliverables
