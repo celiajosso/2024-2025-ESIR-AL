@@ -109,7 +109,7 @@ Mission statement + objective + rules
 #pagebreak()
 = Part 1 : Selecting services
 
-Here are solutions we selected for the features based on our startup’s requirements.
+Here are the services we selected for the features based on our startup’s requirements.
 
 #table(
   columns: (auto, auto, auto),
@@ -153,71 +153,43 @@ Here are solutions we selected for the features based on our startup’s require
 #pagebreak()
 = Part 2 : Deploying to Virtual Machines
 
-Securing with a reverse proxy
-microservice gateway ⇒ nginx
-Basic auth with nginx
-	Move to better authentication !
+_to talk about : SSH, VPN, VM, copying files, testing services, architecture (with vm) -> maybe schemas, reverse proxy (NGINX, subdomains, path, basic auth, domain names), SSL_
 
-Deploying to Virtual Machines
+== Setting up Docker Swarm
 
-attendu à la fin 
-vm1 -> vm2 
-    -> vm3
+To manage the services across multiple VMs, we initialized Docker Swarm. The swarm was initiated on VM1 and joined by VM2 and VM3 as worker nodes.
 
-dans la vm1 on aurait nginx + quelques services et dans les autres vm, on a d’autres services
+To do that, we initialized Swarm on VM1 
 
-Pour les VM du TP de AL :
-- VM1 :
-nom : al-josso-chauvel-1
-mdp : password-vm-1
+```docker swarm init```
 
-- VM2 :
-nom : al-josso-chauvel-2
-mdp : password-vm-2
+Then, we joined VM2 and VM3 to Swarm :
 
-- VM3 :
-nom : al-josso-chauvel-3
-mdp : password-vm-3
-Commande pour se connecter :
-ssh zprojet@<nom-vm>.istic.univ-rennes1.fr
+```
+sudo docker swarm join --token 
+SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
+```
 
-on a fait docker swarm
+Finally, we made a VM Setup as detailed below :
+   - VM1: Runs Nginx as a reverse proxy along with Hugo.
+   - VM2: Hosts Vaultwarden and Gitea.
+   - VM3: Hosts all remaining services.
 
-init (pour vm1)
+== Service Placement and Deployment
 
-+
+By using Docker Swarm’s (service placement constraints), we ensured that each service runs only on the designated VM. Furthermore, we isolated some of the services with dedicated Docker Compose files to separate databases where necessary. It ensures data integrity and better resource allocation.
 
-sudo docker swarm join --token SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
-This node joined a swarm as a worker.
+== Nginx Configuration for Reverse Proxy and SSL
 
-(pour les autres)
+We used Nginx as a reverse proxy on VM1 to manage SSL and direct traffic based on subdomain. Nginx also provides basic HTTP authentication for added security.
 
+== SSL Certificate Setup with Certbot
 
-CHAUVEL Tom
-JOSSO Célia
-https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
-al-josso-chauvel-1.istic.univ-rennes1.fr
-al-josso-chauvel-2.istic.univ-rennes1.fr
-al-josso-chauvel-3.istic.univ-rennes1.fr
-148.60.11.59
-148.60.11.37
-148.60.11.76
-??.esir.aquabx.ovh
+To secure the services with SSL, we used Certbot to generate certificates. The configuration is managed by `acmesh.sh` in a Docker container. It makes it easy to update certificates.
 
+== Setting Up Domain Names
 
-vm1 : nginx + hugo
-vm2 : vaultwarden + gitea
-vm3 : tout le reste 
-
-on a mis une contrainte sur le placement avec docker swarm pour que nous avions que hugo et nginx sur la vm1 et nulle part d’autre
-
-on a fait les compose séparement pour que ce soit séparé et qu’on ait 1 db dédiée pour certains services
-
-certbot
-
-Setting up domain names
-on a pris le domaine de tom déjà existant et on a fait un sous domaine pour notre appli
-
+Using an existing domain from Tom, we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
 
 #pagebreak()
 = Part 3 : Advanced services
@@ -227,6 +199,28 @@ on a pris le domaine de tom déjà existant et on a fait un sous domaine pour no
 
 #pagebreak()
 = Additionnal notes
+
+
+Pour les VM du TP de AL :
+- VM1 :
+nom : al-josso-chauvel-1
+mdp : password-vm-1
+ip : 148.60.11.59
+
+- VM2 :
+nom : al-josso-chauvel-2
+mdp : password-vm-2
+ip : 148.60.11.37
+
+- VM3 :
+nom : al-josso-chauvel-3
+mdp : password-vm-3
+ip : 148.60.11.76
+
+Commande pour se connecter :
+ssh zprojet@<nom-vm>.istic.univ-rennes1.fr
+
+??.esir.aquabx.ovh
 
 repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
 
