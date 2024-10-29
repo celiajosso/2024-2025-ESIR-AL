@@ -126,12 +126,11 @@ pour la doc :
   - Services or functionalities that were not implemented at all.
   - Services or functionalities that have extra properties, like being secured or having been load-tested.
 
-- The architecture: A schema of your µ-services architecture that shows all services and their connections.
 - Any additional functionalities or configurations that you have provided.
-- ce serait dans le conclusion ça : Any feedback or improvements you’d like to propose to the Architecture Logiciel course and the project.
 
 - Security and optimization enhancements:
   - container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
+
 - Demonstration: A brief video or live demo showing the services running and how they interact (if applicable).
 
 si on a le temps : 
@@ -279,8 +278,51 @@ Once all services were deployed, we conducted a series of tests:
 - We verified that HTTP authentication is operational.
 - For each service, we verified that basic functionality were performed to confirm database connections and core operations.
 
+== Architecture
+
+Here is a schema of your microservices architecture that shows all services and their connections.
+
+#pagebreak()
+#highlight("
+Je suis pas sûre du schéma du coup je l'ai pas fait tout beau au propre
+")
+
+```
+           External Client
+                 |
+              SSL/TLS
+                 |
+                SSH
+_________________|______________________
+|          VPN Network                 |        
+|______________________________________| 
+|        ________|______________       |     
+|       |     VM1               |      |     
+|        _______________________       |       
+|       | Nginx (reverse proxy) |      |            
+|       | Hugo                  |      |            
+|        _______________________       |            
+|          /                \          |                         
+|         / SSH              \ SSH     |                  
+|  _____ /_______        _____\_______ |                    
+| |     VM2     |      |     VM3     | |            
+|  _____________        _____________  |          
+| | Vaultwarden |      | Owncloud    | |           
+| | Gitea       |      | Mattermost  | |                
+|  _____________       | Memos       | |            
+|                      | Immich      | |          
+|                      | Wireguard   | |           
+|                       _____________  |      
+_______________________________________|      
+```
+
+
 #pagebreak()
 = Part 3 : Advanced services
 
 #pagebreak()
 = Conclusion
+
+#highlight("
+- Any feedback or improvements you’d like to propose to the Architecture Logiciel course and the project.
+")
