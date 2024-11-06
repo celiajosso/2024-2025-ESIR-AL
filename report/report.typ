@@ -104,6 +104,7 @@
 
 #pagebreak()
 = Introduction
+
 #highlight("
 Mission statement + objective + rules
 repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
@@ -125,16 +126,6 @@ pour la doc :
   - Services or functionalities that were attempted but don’t function correctly.
   - Services or functionalities that were not implemented at all.
   - Services or functionalities that have extra properties, like being secured or having been load-tested.
-
-- Any additional functionalities or configurations that you have provided.
-
-- Security and optimization enhancements:
-  - container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
-
-- Demonstration: A brief video or live demo showing the services running and how they interact (if applicable).
-
-si on a le temps : 
-Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
 ")
 
 #pagebreak()
@@ -255,7 +246,7 @@ Concerning security layers, we have :
 
 == Service Placement and Deployment
 
-By using Docker Swarm’s (service placement constraints), we ensured that each service runs only on the designated VM. Furthermore, we isolated some of the services with dedicated Docker Compose files to separate databases where necessary. It ensures data integrity and better resource allocation.
+By using Docker Swarm (service placement constraints), we ensured that each service runs only on the designated VM. Furthermore, we isolated some of the services with dedicated Docker Compose files to separate databases where necessary. It ensures data integrity and better resource allocation.
 
 == Nginx Configuration for Reverse Proxy and SSL
 
@@ -319,6 +310,28 @@ _______________________________________|
 
 #pagebreak()
 = Part 3 : Advanced services
+
+#pagebreak()
+= Bonuses
+
+#highlight("
+
+- Any additional functionalities or configurations that you have provided.
+
+
+si on a le temps : 
+Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
+
+- Security and optimization enhancements:
+  - container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
+")
+
+#pagebreak()
+= Demonstration
+
+#highlight("
+A brief video or live demo showing the services running and how they interact (if applicable).
+")
 
 #pagebreak()
 = Conclusion
