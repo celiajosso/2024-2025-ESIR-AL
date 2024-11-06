@@ -175,6 +175,8 @@ Here are the services we selected for the features based on our startup’s requ
 #pagebreak()
 = Part 2 : Deploying to Virtual Machines
 
+#highlight("y'a pas immich !!")
+
 Thanks to the ISTIC platform to create virtual machines, we will be using these to run the services we have chosen and distribute them to multiple different machines to perform load balancing or failover later.
 
 So we began this part by connecting us to the VM administration page here and create three initial virtual machines for our project. Here are the details about our VMs.
@@ -192,7 +194,7 @@ So we began this part by connecting us to the VM administration page here and cr
 
 == Setting up Docker Swarm
 
-#highlight("parler du script docker_install")
+Firstly, we made a script, named `docker_install.bash` that installs Docker and its components on each VM by adding Docker’s GPG key, setting up Docker’s repository, and installing necessary tools. It permits us to save time on Docker setup.
 
 To manage the services across multiple VMs, we initialized Docker Swarm. The swarm was initiated on VM1 and joined by VM2 and VM3 as worker nodes.
 
