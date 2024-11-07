@@ -1,27 +1,26 @@
 services:
-
   hugo:
     image: hugomods/hugo:exts
-    deploy:  
-      placement:  
-          constraints:  
+    deploy:
+      placement:
+          constraints:
             - node.role == manager
     command: server -D
 
     volumes:
       - ./hugo:/src
-  
+
   nginx:
     image: nginx:1-alpine
-    deploy:  
-      placement:  
-          constraints:  
+    deploy:
+      placement:
+          constraints:
             - node.role == manager
     ports:
       - 80:80
       - 443:443
     environment:
-      - DOMAIN=localhost
+      - DOMAIN=${DOMAIN}
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       - ./nginx/.htpasswd:/etc/nginx/.htpasswd
@@ -31,9 +30,9 @@ services:
     image: neilpang/acme.sh
     volumes:
       - ./acme.sh:/acme.sh
-    deploy:  
-      placement:  
-          constraints:  
+    deploy:
+      placement:
+          constraints:
             - node.role == manager
     # command: --cron
 
@@ -47,4 +46,3 @@ services:
       - KC_BOOTSTRAP_ADMIN_USERNAME=admin
       - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
     command: ["start-dev", "--proxy-headers", "xforwarded"]
-

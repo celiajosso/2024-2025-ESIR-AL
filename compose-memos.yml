@@ -4,7 +4,7 @@ services:
     image: neosmemo/memos:latest
     environment:
       - MEMOS_DRIVER=postgres
-      - MEMOS_DSN=postgresql://memos-user:memos-password@tasks.db-memos:5432/memos?sslmode=disable
+      - MEMOS_DSN=postgresql://${MEMOS_POSTGRES_USER}:${MEMOS_POSTGRES_PASSWORD}@tasks.db-memos:5432/memos?sslmode=disable
     volumes:
       - type: volume
         source: memos-volume
@@ -16,10 +16,9 @@ services:
     volumes:
       - db-memos-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=memos-user
-      - POSTGRES_PASSWORD=memos-password
+      - POSTGRES_USER=${MEMOS_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${MEMOS_POSTGRES_PASSWORD}
       - POSTGRES_DB=memos
-
 
 volumes:
   db-memos-volume:

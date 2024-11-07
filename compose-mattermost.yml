@@ -7,8 +7,8 @@ services:
     volumes:
       - db-mattermost-volume:/var/lib/postgresql/data
     environment:
-      - POSTGRES_USER=mmuser
-      - POSTGRES_PASSWORD=mmuser_password
+      - POSTGRES_USER=${MATTERMOST_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${MATTERMOST_POSTGRES_PASSWORD}
       - POSTGRES_DB=mattermost
 
   mattermost:
@@ -24,13 +24,13 @@ services:
     environment:
       # bdd
       - MM_SQLSETTINGS_DRIVERNAME=postgres
-      - MM_SQLSETTINGS_DATASOURCE=postgres://mmuser:mmuser_password@tasks.db-mattermost:5432/mattermost?sslmode=disable&connect_timeout=10
+      - MM_SQLSETTINGS_DATASOURCE=postgres://${MATTERMOST_POSTGRES_USER}:${MATTERMOST_POSTGRES_PASSWORD}@tasks.db-mattermost:5432/mattermost?sslmode=disable&connect_timeout=10
 
       # necessary for bleve
       - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
 
       # url du site
-      - MM_SERVICESETTINGS_SITEURL=https://mattermost.esir.aquabx.ovh
+      - MM_SERVICESETTINGS_SITEURL=https://mattermost.${DOMAIN}
     ports:
       - 8443:8443/udp
       - 8443:8443/tcp
