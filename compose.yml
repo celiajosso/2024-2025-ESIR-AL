@@ -1,3 +1,10 @@
+include:
+  - compose.gitea.yml
+  - compose.mattermost.yml
+  - compose.memos.yml
+  - compose.owncloud.yml
+  - compose.vaultwarden.yml
+
 services:
   hugo:
     image: hugomods/hugo:exts
