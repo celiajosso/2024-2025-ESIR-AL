@@ -32,8 +32,8 @@ services:
       # url du site
       - MM_SERVICESETTINGS_SITEURL=https://mattermost.${DOMAIN}
     ports:
-      # - 8443:8443/udp
-      # - 8443:8443/tcp
+      - 8443:8443/udp
+      - 8443:8443/tcp
 volumes:
   db-mattermost-volume:
   mattermost-volume:
