@@ -313,6 +313,19 @@ _______________________________________|
 #pagebreak()
 = Part 3 : Advanced services
 
+== Security and maintainability improvements with .env setup
+
+We made a .env setup to improve the security by externalizing credentials from the code.
+
+Therefore, we can use environment variables in the Docker Compose files like `${GITEA_POSTGRES_USER}` `${GITEA_POSTGRES_PASSWORD}` to improve security and maintainability.
+
+This new feature permits us to update the deployment process by typing the following command : 
+```
+source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
+```
+
+This command loads the `.env` file before deploying. It does it by passing the Docker Compose configuration through docker stack deploy. The `sed` permits to remove extra quotes around `published:` values and omit the `name:` field. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
+
 #pagebreak()
 = Bonuses
 
