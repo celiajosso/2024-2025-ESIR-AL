@@ -1,3 +1,13 @@
 baseURL = 'http://0.0.0.0'
 languageCode = 'en-us'
-title = 'My New Hugo Site'
+title = 'Mes Services'
+theme = "lynx"
+
+[params.author]
+  links = [
+    { gitea = { href = "https://gitea.esir.aquabx.ovh", text = "Gitea" } },
+    { mattermost = { href = "https://mattermost.esir.aquabx.ovh", text = "Mattermost" } },
+    { memos = { href = "https://memos.esir.aquabx.ovh", text = "Memos" } },
+    { vaultwarden = { href = "https://vaultwarden.esir.aquabx.ovh", text = "Vaultwarden" } },
+    { owncloud = { href = "https://owncloud.esir.aquabx.ovh", text = "Owncloud" } },
+  ]
