@@ -1,0 +1,12 @@
+HTTP/2 200 
+server: nginx
+date: Sat, 09 Nov 2024 23:38:20 GMT
+content-type: application/pem-certificate-chain
+content-length: 3056
+cache-control: public, max-age=0, no-cache
+link: <https://acme-v02.api.letsencrypt.org/directory>;rel="index"
+link: <https://acme-v02.api.letsencrypt.org/acme/cert/049c0a9fc85c30519a2581ffc33a13565047/1>;rel="alternate"
+replay-nonce: SHEOpopMOi4GcpK0DWE8BmR4R4xqV4qIMM1hDEK0arwC_7aGGyI
+x-frame-options: DENY
+strict-transport-security: max-age=604800
+
