@@ -309,6 +309,11 @@ _________________|______________________
 _______________________________________|      
 ```
 
+== Hugo Configuration Customization
+
+We customized the hugo.toml file to update the site title and add navigation links to the services to ensures an easy access to the tools. By doing it, we removed the unnecessary default archetypes and public-facing HTML/XML files to have a cleaner project structure.
+
+Then, we integrated the Hugo theme lynx as a submodule to improve theme management and make the project repository lighter and more maintainable. Furthermore, to enable an easy access to the theme repository, and consequently to allow us to pull updates directly from the theme's source at any time, we added it the .gitmodules configuration.
 
 #pagebreak()
 = Part 3 : Advanced services
@@ -325,6 +330,10 @@ source .env && docker stack deploy -c <(docker compose config | (sed "/published
 ```
 
 This command loads the `.env` file before deploying. It does it by passing the Docker Compose configuration through docker stack deploy. The `sed` permits to remove extra quotes around `published:` values and omit the `name:` field. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
+
+== Keycloak Integration for Authentication
+
+To enhance authentication on the different services, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
 
 #pagebreak()
 = Bonuses
