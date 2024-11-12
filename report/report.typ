@@ -160,8 +160,8 @@ Here are the services we selected for the features based on our startup’s requ
   [It is exceptionally fast (quick deployment), it allows version control, and supports markdown. It permits to easily create a blog or static website without the overhead of a dynamic CMS.],
 
   [Photo Management], 
-  [#link("https://immich.app/")[Immich]], 
-  [It has a good photo management capabilities and allows smartphone syncing, easy access and secure storage.],
+  [#link("https://owncloud.com/")[OwnCloud]], 
+  [...],
 
   [(Shared) Password Manager], 
   [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
@@ -303,7 +303,6 @@ _________________|______________________
 | | Vaultwarden |      | Owncloud    | |           
 | | Gitea       |      | Mattermost  | |                
 |  _____________       | Memos       | |            
-|                      | Immich      | |          
 |                      | Wireguard   | |           
 |                       _____________  |      
 _______________________________________|      
@@ -333,7 +332,9 @@ This command loads the `.env` file before deploying. It does it by passing the D
 
 == Keycloak Integration for Authentication
 
-To enhance authentication on the different services, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
+To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
+
+We couldn't make it on the other services because, in some of them, it was impossible, and on the others, it was not free (for example in Mattermost).
 
 #pagebreak()
 = Bonuses
