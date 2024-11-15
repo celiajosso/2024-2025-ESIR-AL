@@ -115,17 +115,16 @@ repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
 #highlight("
 readme
 
-il faudra squash les commits car les noms de commits sont pas fous et y'a une consigne dessus
+- Any additional functionalities or configurations that you have provided.
+
+si on a le temps : 
+Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
+
+- Security and optimization enhancements: container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
 
 pour la doc : 
 - dire comment on a déployé les services
 - étapes pour reproduire le setup
-- statut du service : selected, deployed, configured, functional, secured, load-tested
-- functionalities in a single table: 
-  - Services or functionalities that work correctly.
-  - Services or functionalities that were attempted but don’t function correctly.
-  - Services or functionalities that were not implemented at all.
-  - Services or functionalities that have extra properties, like being secured or having been load-tested.
 ")
 
 #pagebreak()
@@ -174,8 +173,6 @@ Here are the services we selected for the features based on our startup’s requ
 
 #pagebreak()
 = Part 2 : Deploying to Virtual Machines
-
-#highlight("y'a pas immich !!")
 
 Thanks to the ISTIC platform to create virtual machines, we will be using these to run the services we have chosen and distribute them to multiple different machines to perform load balancing or failover later.
 
@@ -336,17 +333,66 @@ To enhance authentication on Gitea and Memos, we added a Keycloak support. This 
 
 We couldn't make it on the other services because, in some of them, it was impossible, and on the others, it was not free (for example in Mattermost).
 
-#pagebreak()
-= Bonuses
+= Services status
 
-#highlight("
-- Any additional functionalities or configurations that you have provided.
+Here is a table providing the status of all our services :
 
-si on a le temps : 
-Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
+#table(
+  columns: (auto, auto, auto, auto, auto, auto),
+  inset: 5pt,
 
-- Security and optimization enhancements: container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
-")
+  [*Service*], [*Deployed*], [*Configured*], [*Functional*], [*Extra : Secured*], [*Extra : Load-tested*],
+
+  [#link("https://www.usememos.com/")[Memos]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+
+  [#link("https://owncloud.com/")[OwnCloud]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+  [No],
+
+  [#link("https://about.gitea.com/")[Gitea]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+
+  [#link("https://mattermost.com/")[Mattermost]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+  [No],
+
+  [#link("https://gohugo.io/")[Hugo]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+  [No],
+
+  [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+  [No],
+
+  [#link("https://www.wireguard.com/")[WireGuard]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+  [No],
+)
+
 
 #pagebreak()
 = Demonstration
