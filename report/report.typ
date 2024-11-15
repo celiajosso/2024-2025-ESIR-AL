@@ -118,6 +118,15 @@ readme
 pour la doc : 
 - dire comment on a déployé les services
 - étapes pour reproduire le setup
+
+il faut mettre 3 fois le nom de domaine dans le nginx
+
+pour ssl :
+- enlever partie HTTPS du nginx
+- relancer nginx
+- relancer acme.sh
+- remettre partie https
+- relancer nginx
 ")
 
 #pagebreak()
@@ -149,7 +158,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [Content Management], 
   [#link("https://gohugo.io/")[Hugo]], 
-  [It is exceptionally fast (quick deployment), it allows version control, and supports markdown. It permits to easily create a blog or static website without the overhead of a dynamic CMS.],
+  [It is exceptionally fast (quick deployment) and supports markdown. It permits to easily create a blog or static website without the overhead of a dynamic CMS.],
 
   [Photo Management], 
   [#link("https://owncloud.com/")[OwnCloud]], 
@@ -158,10 +167,6 @@ Here are the services we selected for the features based on our startup’s requ
   [(Shared) Password Manager], 
   [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
   [It is a lightweight Bitwarden fork for password management. It is efficient and self-hosted. It means that it requires fewer resources. It also allows secure storage and sharing of credentials among team members.],
-
-  [Secure Connections (VPN)], 
-  [#link("https://www.wireguard.com/")[WireGuard]], 
-  [It is lightweight and is able to offer high-speed connections with simple configuration. It provides encrypted remote access, so it ensures secure connections to internal services and protects data traffic.],
 )
 
 #pagebreak()
@@ -169,7 +174,7 @@ Here are the services we selected for the features based on our startup’s requ
 
 Thanks to the ISTIC platform to create virtual machines, we will be using these to run the services we have chosen and distribute them to multiple different machines to perform load balancing or failover later.
 
-So we began this part by connecting us to the VM administration page here and create three initial virtual machines for our project. Here are the details about our VMs.
+So, we started by logging on to the VM administration platform. Then, we created three virtual machines for our project. Here are the details about our VMs :
 
 #table(
   columns: (auto, auto, auto),
@@ -184,15 +189,15 @@ So we began this part by connecting us to the VM administration page here and cr
 
 == Setting up Docker Swarm
 
-Firstly, we made a script, named `docker_install.bash` that installs Docker and its components on each VM by adding Docker’s GPG key, setting up Docker’s repository, and installing necessary tools. It permits us to save time on Docker setup.
+Firstly, we made a script, named `docker_install.bash`. It contains the commands provided by Docker to install the CLI. Thanks to it, we did not need to search for these commands everytime. 
 
-To manage the services across multiple VMs, we initialized Docker Swarm. The swarm was initiated on VM1 and joined by VM2 and VM3 as worker nodes.
+To manage the services across multiple VMs, we initialized Docker Swarm. The swarm is managed by the VM1 and we added the VM2 and VM3 as worker nodes.
 
-To do that, we initialized Swarm on VM1.
+To do that, we first initialized Swarm on VM1.
 
 ``` docker swarm init```
 
-Then, we joined VM2 and VM3 to Swarm :
+Then, we added VM2 and VM3 to the swarm by using the command provided by the initialization :
 
 ```
 sudo docker swarm join --token 
@@ -212,12 +217,11 @@ Finally, we made a VM Setup as detailed below to segment the services :
       - Manages external traffic
       - Directs requests to internal services
     - Hugo
+    - Keycloak
   ],
-  [al-josso-chauvel-2], [
-    - Vaultwarden
-    - Gitea 
+  [All the VMs], [
+    All services are distributed across the VMs.
   ],
-  [al-josso-chauvel-3], [All remaining services],
 )
 
 Concerning security layers, we have :
@@ -228,17 +232,16 @@ Concerning security layers, we have :
   table.header(
     [*Security layer*], [*Functionality*],
   ),
-  [VPN Access], [To secure inter-VM communication],
   [SSH Access], [
     - Managed via SSH keys for each VM
     - To control remote access.
   ],
-  [SSL with Nginx], [To ensure encrypted connections to all exposed services through subdomains.],
+  [SSL with Nginx], [Initially to restrict the connection among all services. Then, we removed it when they were set up.],
 )
 
-== Service Placement and Deployment
+== Service Placement and Deployment (probably at the end)
 
-By using Docker Swarm (service placement constraints), we ensured that each service runs only on the designated VM. Furthermore, we isolated some of the services with dedicated Docker Compose files to separate databases where necessary. It ensures data integrity and better resource allocation.
+By using Docker Swarm (service placement constraints), we ensured that each service runs well on its designated VM.
 
 == Nginx Configuration for Reverse Proxy and SSL
 
@@ -246,33 +249,37 @@ We used Nginx as a reverse proxy on VM1 to manage SSL and direct traffic based o
 
 == SSL Certificate Setup with Certbot
 
-To secure the services with SSL, we used Certbot to generate certificates. The configuration is managed by `acmesh.sh` in a Docker container. It makes it easy to update certificates.
+To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates.
+
+#highlight("
+pour lancer : 
+
+lancer en sudo su 
+lancer container 
+lancer acme ...
+(bordel)
+")
 
 == Setting Up Domain Names
 
 Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
 
-== Testing Deployed Services
+== Testing Deployed Services (to develop)
 
 Once all services were deployed, we conducted a series of tests:
 - We ensured each service was accessible through its designated subdomain.
-- We confirmed that SSL certificates were correctly applied to each subdomain.
+- We confirmed that the SSL certificate was correctly applied on each subdomain.
 - We verified that Nginx correctly routed traffic based on the subdomains
-- We verified that HTTP authentication is operational.
 - For each service, we verified that basic functionality were performed to confirm database connections and core operations.
+- We changed default password before removing the nginx authentication.
 
 == Hugo Configuration Customization
 
-We customized the hugo.toml file to update the site title and add navigation links to the services to ensures an easy access to the tools. By doing it, we removed the unnecessary default archetypes and public-facing HTML/XML files to have a cleaner project structure.
-
-Then, we integrated the Hugo theme lynx as a submodule to improve theme management and make the project repository lighter and more maintainable. Furthermore, to enable an easy access to the theme repository, and consequently to allow us to pull updates directly from the theme's source at any time, we added it the .gitmodules configuration.
+We customized the hugo.toml file to update the site title and add navigation links to the services to ensures an easy access to the tools. Then, we integrated the Hugo theme lynx as a submodule to improve theme management and make the project repository lighter and more maintainable.
 
 #pagebreak()
 = Part 3 : Advanced services
-#highlight("
-Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
-- Security and optimization enhancements: container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
-")
+
 == Security and maintainability improvements with .env setup
 
 We made a .env setup to improve the security by externalizing credentials from the code.
@@ -284,13 +291,47 @@ This new feature permits us to update the deployment process by typing the follo
 source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
 ```
 
-This command loads the `.env` file before deploying. It does it by passing the Docker Compose configuration through docker stack deploy. The `sed` permits to remove extra quotes around `published:` values and omit the `name:` field. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
+_Remark: You can chose the stack name as you prefer (here it is set to stackdemo)_ 
+
+This command loads the `.env` file before deploying. Furthermore, it converts the docker compose file format into a readable one for the Stack. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
+
+Here is an example of a .env file :
+
+```
+export DOMAIN=esir.aquabx.ovh
+
+export GITEA_POSTGRES_USER=gitea-user
+export GITEA_POSTGRES_PASSWORD=gitea-password
+
+export MATTERMOST_POSTGRES_USER=mmuser
+export MATTERMOST_POSTGRES_PASSWORD=mmuser_password
+
+export MEMOS_POSTGRES_USER=memos-user
+export MEMOS_POSTGRES_PASSWORD=memos-password
+
+export OWNCLOUD_POSTGRES_USER=owncloud-user
+export OWNCLOUD_POSTGRES_PASSWORD=owncloud-password
+
+export VAULTWARDEN_POSTGRES_USER=vaultwarden-user
+export VAULTWARDEN_POSTGRES_PASSWORD=vaultwarden-password
+
+export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
+export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
+```
 
 == Keycloak Integration for Authentication (SSO)
 
 To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
 
-We couldn't make it on the other services because, in some of them, it was impossible, and on the others, it was not free (for example in Mattermost).
+We couldn't make it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
+
+Here is the Keycloak configuration for Gitea : 
+#figure(image("img1.png"))
+
+Here is the Keycloak configuration for Memos : 
+#figure(image("img2.png", height: 10cm))
+
+You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
 
 #pagebreak()
 = Services status
@@ -301,20 +342,20 @@ Here is a table providing the status of all our services :
   columns: (auto, auto, auto, auto, auto, auto),
   inset: 5pt,
 
-  [*Service*], [*Deployed*], [*Configured*], [*Functional*], [*Extra : Secured*], [*Extra : Load-tested*],
+  [*Service*], [*Deployed*], [*Configured*], [*Password changed*],[*Functional*],  [*Extra : SSO*],
 
   [#link("https://www.usememos.com/")[Memos]], 
   [Yes],
   [Yes],
   [Yes],
   [Yes],
-  [No],
+  [Yes],
 
   [#link("https://owncloud.com/")[OwnCloud]], 
   [Yes],
   [Yes],
   [Yes],
-  [No],
+  [Yes],
   [No],
 
   [#link("https://about.gitea.com/")[Gitea]], 
@@ -322,80 +363,72 @@ Here is a table providing the status of all our services :
   [Yes],
   [Yes],
   [Yes],
-  [No],
+  [Yes],
 
   [#link("https://mattermost.com/")[Mattermost]], 
   [Yes],
   [Yes],
   [Yes],
-  [No],
+  [Yes],
   [No],
 
   [#link("https://gohugo.io/")[Hugo]], 
   [Yes],
   [Yes],
   [Yes],
-  [No],
+  [Yes],
   [No],
 
   [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
   [Yes],
   [Yes],
   [Yes],
-  [No],
-  [No],
-
-  [#link("https://www.wireguard.com/")[WireGuard]], 
   [Yes],
-  [Yes],
-  [Yes],
-  [No],
   [No],
 )
 
 #pagebreak()
 = Architecture
 
-Here is a schema of our microservices architecture that shows all services and their connections.
-#highlight("
-Je suis pas sûre du schéma du coup je l'ai pas fait tout beau au propre
-")
+Here is an example of a schema of our microservices architecture that shows all services and their connections. This is example because, as a reminder, all services are distributed across the VMs. We do not know in advance which service is in which VM, except for Nginx, Hugo and Keycloak on the VM1.
 
 ```
-           External Client
-                 |
-              SSL/TLS
-                 |
-                SSH
-_________________|______________________
-|          VPN Network                 |        
-|______________________________________| 
-|        ________|______________       |     
-|       |     VM1               |      |     
-|        _______________________       |       
-|       | Nginx (reverse proxy) |      |            
-|       | Hugo                  |      |            
-|        _______________________       |            
-|          /                \          |                         
-|         / SSH              \ SSH     |                  
-|  _____ /_______        _____\_______ |                    
-| |     VM2     |      |     VM3     | |            
-|  _____________        _____________  |          
-| | Vaultwarden |      | Owncloud    | |           
-| | Gitea (SSO) |      | Mattermost  | |                
-|  _____________       | Memos (SSO) | |            
-|                      | Wireguard   | |           
-|                       _____________  |      
-_______________________________________|      
+                     External Client
+                           |
+                        SSL/TLS
+                           |
+                          SSH
+ __________________________|___________________________
+|                     VPN Network                      |       
+|______________________________________________________| 
+|             _____________|______________             |     
+|            |            VM1             |            |     
+|            |____________________________|            |       
+|            | Nginx (reverse proxy)      |            |            
+|            | Hugo                       |            |         
+|            | Keycloak                   |            | 
+|            | Memos DB                   |            | 
+|            | Mattermost service         |            | 
+|            |____________________________|            |            
+|              /                        \              |              
+|             / SSH                      \ SSH         |
+|  _________ /__________        _________ \__________  |                 
+| |         VM2         |      |         VM3         | |
+| |_____________________|      |_____________________| |              
+| | Vaultwarden Service |      | Owncloud Service    | |          
+| | Gitea service       |      | Owncloud DB         | |
+| | Gitea DB            |      | Vaultwarden DB      | |
+| | Mattermost DB       |      |                     | |
+| | Memos Service       |      |                     | |
+| |_____________________|      |_____________________| |     
+|______________________________________________________|       
 ```
 
 
 #pagebreak()
 = Demonstration
 
-#highlight("
-A brief video or live demo showing the services running and how they interact (if applicable).
-")
+You can find in this same folder brief video or live demo showing the services running. It is named `demo_generale.mp4`.
 
 #pagebreak()
 = Conclusion
