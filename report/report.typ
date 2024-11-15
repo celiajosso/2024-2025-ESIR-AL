@@ -115,13 +115,6 @@ repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
 #highlight("
 readme
 
-- Any additional functionalities or configurations that you have provided.
-
-si on a le temps : 
-Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
-
-- Security and optimization enhancements: container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
-
 pour la doc : 
 - dire comment on a déployé les services
 - étapes pour reproduire le setup
@@ -268,43 +261,6 @@ Once all services were deployed, we conducted a series of tests:
 - We verified that HTTP authentication is operational.
 - For each service, we verified that basic functionality were performed to confirm database connections and core operations.
 
-== Architecture
-
-Here is a schema of your microservices architecture that shows all services and their connections.
-
-#pagebreak()
-#highlight("
-Je suis pas sûre du schéma du coup je l'ai pas fait tout beau au propre
-")
-
-```
-           External Client
-                 |
-              SSL/TLS
-                 |
-                SSH
-_________________|______________________
-|          VPN Network                 |        
-|______________________________________| 
-|        ________|______________       |     
-|       |     VM1               |      |     
-|        _______________________       |       
-|       | Nginx (reverse proxy) |      |            
-|       | Hugo                  |      |            
-|        _______________________       |            
-|          /                \          |                         
-|         / SSH              \ SSH     |                  
-|  _____ /_______        _____\_______ |                    
-| |     VM2     |      |     VM3     | |            
-|  _____________        _____________  |          
-| | Vaultwarden |      | Owncloud    | |           
-| | Gitea       |      | Mattermost  | |                
-|  _____________       | Memos       | |            
-|                      | Wireguard   | |           
-|                       _____________  |      
-_______________________________________|      
-```
-
 == Hugo Configuration Customization
 
 We customized the hugo.toml file to update the site title and add navigation links to the services to ensures an easy access to the tools. By doing it, we removed the unnecessary default archetypes and public-facing HTML/XML files to have a cleaner project structure.
@@ -313,7 +269,10 @@ Then, we integrated the Hugo theme lynx as a submodule to improve theme manageme
 
 #pagebreak()
 = Part 3 : Advanced services
-
+#highlight("
+Bonuses for using additional features such as monitoring, scaling, automated SSL setup, homepage, isolation protection, or advanced configurations.
+- Security and optimization enhancements: container resource limitations or basic container hardening, reverse proxy configuration, single-sign-on.
+")
 == Security and maintainability improvements with .env setup
 
 We made a .env setup to improve the security by externalizing credentials from the code.
@@ -327,12 +286,13 @@ source .env && docker stack deploy -c <(docker compose config | (sed "/published
 
 This command loads the `.env` file before deploying. It does it by passing the Docker Compose configuration through docker stack deploy. The `sed` permits to remove extra quotes around `published:` values and omit the `name:` field. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
 
-== Keycloak Integration for Authentication
+== Keycloak Integration for Authentication (SSO)
 
 To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
 
 We couldn't make it on the other services because, in some of them, it was impossible, and on the others, it was not free (for example in Mattermost).
 
+#pagebreak()
 = Services status
 
 Here is a table providing the status of all our services :
@@ -392,6 +352,42 @@ Here is a table providing the status of all our services :
   [No],
   [No],
 )
+
+#pagebreak()
+= Architecture
+
+Here is a schema of our microservices architecture that shows all services and their connections.
+#highlight("
+Je suis pas sûre du schéma du coup je l'ai pas fait tout beau au propre
+")
+
+```
+           External Client
+                 |
+              SSL/TLS
+                 |
+                SSH
+_________________|______________________
+|          VPN Network                 |        
+|______________________________________| 
+|        ________|______________       |     
+|       |     VM1               |      |     
+|        _______________________       |       
+|       | Nginx (reverse proxy) |      |            
+|       | Hugo                  |      |            
+|        _______________________       |            
+|          /                \          |                         
+|         / SSH              \ SSH     |                  
+|  _____ /_______        _____\_______ |                    
+| |     VM2     |      |     VM3     | |            
+|  _____________        _____________  |          
+| | Vaultwarden |      | Owncloud    | |           
+| | Gitea (SSO) |      | Mattermost  | |                
+|  _____________       | Memos (SSO) | |            
+|                      | Wireguard   | |           
+|                       _____________  |      
+_______________________________________|      
+```
 
 
 #pagebreak()
