@@ -105,10 +105,11 @@
 #pagebreak()
 = Introduction
 
-#highlight("
-Mission statement + objective + rules
-repository : https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024
-")
+For this work, we are asked to develop and deploy the "ESIR-as-a-Service" project. I has to be designed to provide a digital platform for academic and administrative services. The project's mission is to streamline operations within the ESIR school, to let interact students, teachers and administration easily within multiple services.
+
+Our primary objective is to deliver a reliable software solution that adheres to established development standards and best practices to ensure maintainability, security, and usability. To achieve this, the project will follow modern tools and methodologies which will be mentionned below.
+
+The repository for this project is hosted at this #link("https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024")[GitLab link].
 
 = Additional notes
 
