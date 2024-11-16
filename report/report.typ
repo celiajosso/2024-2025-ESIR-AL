@@ -187,6 +187,8 @@ Firstly, we made a script, named `docker_install.bash`. It contains the commands
 
 To manage the services across multiple VMs, we initialized Docker Swarm. The swarm is managed by the VM1 and we added the VM2 and VM3 as worker nodes.
 
+One of its pros is that Docker Swarm also provides load balancing. This ensures that incoming requests are distributed efficiently across the available nodes in the swarm.
+
 To do that, we first initialized Swarm on VM1.
 
 ``` docker swarm init```
@@ -197,6 +199,8 @@ Then, we added VM2 and VM3 to the swarm by using the command provided by the ini
 sudo docker swarm join --token 
 SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
 ```
+
+In addition, we used Docker Compose for service orchestration. This allowed us to define and manage multi-container applications across the swarm and to simplify scaling of services.
 
 Finally, we made a VM Setup as detailed below to segment the services :
 
@@ -214,7 +218,7 @@ Finally, we made a VM Setup as detailed below to segment the services :
     - Keycloak
   ],
   [All the VMs], [
-    All services are distributed across the VMs.
+    All services and their databases are distributed across the VMs.
   ],
 )
 
