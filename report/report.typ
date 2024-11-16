@@ -111,18 +111,6 @@ Our primary objective is to deliver a reliable software solution that adheres to
 
 The repository for this project is hosted at this #link("https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024")[GitLab link].
 
-= Additional notes
-
-#highlight("
-readme
-
-README.md : en haut et en gras, FINI avec la date à laquelle vous avez fini
-
-pour la doc : 
-- dire comment on a déployé les services
-- étapes pour reproduire le setup
-")
-
 #pagebreak()
 = Part 1 : Selecting services
 
@@ -447,7 +435,3 @@ You can find in this same folder brief video or live demo showing the services r
 
 #pagebreak()
 = Conclusion
-
-#highlight("
-- Any feedback or improvements you’d like to propose to the Architecture Logiciel course and the project.
-")
