@@ -119,15 +119,6 @@ readme
 pour la doc : 
 - dire comment on a déployé les services
 - étapes pour reproduire le setup
-
-il faut mettre 3 fois le nom de domaine dans le nginx
-
-pour ssl :
-- enlever partie HTTPS du nginx
-- relancer nginx
-- relancer acme.sh
-- remettre partie https
-- relancer nginx
 ")
 
 #pagebreak()
@@ -250,16 +241,16 @@ We used Nginx as a reverse proxy on VM1 to manage SSL and direct traffic based o
 
 == SSL Certificate Setup with Certbot
 
-To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates.
+To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates. However, the domain name must be entered 3 times in nginx.
 
-#highlight("
-pour lancer : 
-
-lancer en sudo su 
-lancer container 
-lancer acme ...
-(bordel)
-")
+To get SSL, you need to : 
+- launch the project as a super administrator (sudo su)
+- launch the container
+- remove the HTTPS part of nginx
+- restart nginx
+- relaunch acmesh.sh
+- put back the https part
+- restart nginx
 
 == Setting Up Domain Names
 
