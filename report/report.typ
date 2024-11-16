@@ -116,6 +116,8 @@ The repository for this project is hosted at this #link("https://gitlab.istic.un
 #highlight("
 readme
 
+README.md : en haut et en gras, FINI avec la date à laquelle vous avez fini
+
 pour la doc : 
 - dire comment on a déployé les services
 - étapes pour reproduire le setup
