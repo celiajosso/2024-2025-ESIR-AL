@@ -263,7 +263,21 @@ We customized the hugo.toml file to update the site title and add navigation lin
 #pagebreak()
 = Part 3 : Advanced services
 
-== Security and maintainability improvements with .env setup
+== Security with SSO : Keycloak Integration for Authentication
+
+To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
+
+We couldn't make it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
+
+Here is the Keycloak configuration for Gitea : 
+#figure(image("img1.png"))
+
+Here is the Keycloak configuration for Memos : 
+#figure(image("img2.png", height: 10cm))
+
+You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
+
+= Security and maintainability improvements with .env setup
 
 We made a .env setup to improve the security by externalizing credentials from the code.
 
@@ -302,19 +316,17 @@ export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
 export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
 ```
 
-== Keycloak Integration for Authentication (SSO)
+== Load balancing, Stress Testting
 
-To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
+As mentionned above, we made load balancing thanks to Docker Swarm.
 
-We couldn't make it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
+== Monitoring, downtime notifications
 
-Here is the Keycloak configuration for Gitea : 
-#figure(image("img1.png"))
+Not done.
 
-Here is the Keycloak configuration for Memos : 
-#figure(image("img2.png", height: 10cm))
+== User Management : openldap
 
-You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
+Not done.
 
 #pagebreak()
 = Services status
