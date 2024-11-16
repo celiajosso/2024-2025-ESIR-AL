@@ -140,7 +140,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [File Synchronization], 
   [#link("https://owncloud.com/")[OwnCloud]], 
-  [It supports a secured file synchronization across devices. We think that it is better than Nextcloud because it has a lighter setup and focuses mainly on file management and sync, which fits our primary needs.],
+  [It supports a secured file synchronization across devices. We think that it is better than Nextcloud because it has a lighter setup and focuses mainly on file management and sync, which fits our primary needs. Additionally, it is self-hosted, so it ensures data privacy and security.],
 
   [Source Code Management], 
   [#link("https://about.gitea.com/")[Gitea]], 
@@ -156,7 +156,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [Photo Management], 
   [#link("https://owncloud.com/")[OwnCloud]], 
-  [It has tools for organizing and sharing photo libraries. Additionally, it is self-hosted, so it ensures data privacy and security.],
+  [It has tools for organizing and sharing photo libraries, so it avoids us to add another service as we already would like deploy it for file synchronization.],
 
   [(Shared) Password Manager], 
   [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
