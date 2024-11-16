@@ -218,21 +218,6 @@ Finally, we made a VM Setup as detailed below to segment the services :
   ],
 )
 
-Concerning security layers, we have :
-
-#table(
-  columns: (auto, auto),
-  align: horizon,
-  table.header(
-    [*Security layer*], [*Functionality*],
-  ),
-  [SSH Access], [
-    - Managed via SSH keys for each VM
-    - To control remote access.
-  ],
-  [SSL with Nginx], [Initially to restrict the connection among all services. Then, we removed it when they were set up.],
-)
-
 == Service Placement and Deployment (probably at the end)
 
 By using Docker Swarm (service placement constraints), we ensured that each service runs well on its designated VM.
@@ -382,7 +367,26 @@ Here is a table providing the status of all our services :
 )
 
 #pagebreak()
-= Architecture
+= Security Layers and Architecture
+
+== Security Layers
+
+Concerning security layers, we have :
+
+#table(
+  columns: (auto, auto),
+  align: horizon,
+  table.header(
+    [*Security layer*], [*Functionality*],
+  ),
+  [SSH Access], [
+    - Managed via SSH keys for each VM
+    - To control remote access.
+  ],
+  [SSL with Nginx], [Initially to restrict the connection among all services. Then, we removed it when they were set up.],
+)
+
+== Architecture
 
 Here is an example of a schema of our microservices architecture that shows all services and their connections. This is example because, as a reminder, all services are distributed across the VMs. We do not know in advance which service is in which VM, except for Nginx, Hugo and Keycloak on the VM1.
 
