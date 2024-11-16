@@ -277,6 +277,19 @@ Here is the Keycloak configuration for Memos :
 
 You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
 
+== Load balancing, Stress Testing
+
+As mentionned above, we made load balancing thanks to Docker Swarm.
+
+== Monitoring, downtime notifications
+
+Not done.
+
+== User Management : openldap
+
+Not done.
+
+#pagebreak()
 = Security and maintainability improvements with .env setup
 
 We made a .env setup to improve the security by externalizing credentials from the code.
@@ -315,18 +328,6 @@ export VAULTWARDEN_POSTGRES_PASSWORD=vaultwarden-password
 export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
 export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
 ```
-
-== Load balancing, Stress Testting
-
-As mentionned above, we made load balancing thanks to Docker Swarm.
-
-== Monitoring, downtime notifications
-
-Not done.
-
-== User Management : openldap
-
-Not done.
 
 #pagebreak()
 = Services status
