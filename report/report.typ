@@ -156,7 +156,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [Photo Management], 
   [#link("https://owncloud.com/")[OwnCloud]], 
-  [...],
+  [It has tools for organizing and sharing photo libraries. Additionally, it is self-hosted, so it ensures data privacy and security.],
 
   [(Shared) Password Manager], 
   [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
