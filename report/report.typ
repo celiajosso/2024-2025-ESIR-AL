@@ -64,7 +64,7 @@
     *#course_id: #title*])
   align(center, text(20pt)[
     #due_time])
-  align(center, text(15pt)[_Responsables: #professor_name _])
+  align(center, text(15pt)[_Responsible: #professor_name _])
   block(height:35%,fill:none)
   
   pagebreak(weak: false)
