@@ -103,6 +103,11 @@
 #show link: underline
 
 #pagebreak()
+
+#highlight("
+Firstly, we made a script, named `docker_install.bash`. It contains the commands provided by Docker to install the CLI. Thanks to it, we did not need to search for these commands everytime. 
+")
+
 = Introduction
 
 For this work, we are asked to develop and deploy the "ESIR-as-a-Service" project. I has to be designed to provide a digital platform for academic and administrative services. The project's mission is to streamline operations within the ESIR school, to let interact students, teachers and administration easily within multiple services.
@@ -112,7 +117,7 @@ Our primary objective is to deliver a reliable software solution that adheres to
 The repository for this project is hosted at this #link("https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024")[GitLab link].
 
 #pagebreak()
-= Part 1 : Selecting services
+= Selected services
 
 Here are the services we selected for the features based on our startup’s requirements.
 
@@ -152,7 +157,9 @@ Here are the services we selected for the features based on our startup’s requ
 )
 
 #pagebreak()
-= Part 2 : Deploying to Virtual Machines
+= Deployment
+
+== VMs creation
 
 Thanks to the ISTIC platform to create virtual machines, we will be using these to run the services we have chosen and distribute them to multiple different machines to perform load balancing or failover later.
 
@@ -171,8 +178,6 @@ So, we started by logging on to the VM administration platform. Then, we created
 
 == Setting up Docker Swarm
 
-Firstly, we made a script, named `docker_install.bash`. It contains the commands provided by Docker to install the CLI. Thanks to it, we did not need to search for these commands everytime. 
-
 To manage the services across multiple VMs, we initialized Docker Swarm. The swarm is managed by the VM1 and we added the VM2 and VM3 as worker nodes.
 
 One of its pros is that Docker Swarm also provides load balancing. This ensures that incoming requests are distributed efficiently across the available nodes in the swarm.
@@ -188,7 +193,7 @@ sudo docker swarm join --token
 SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
 ```
 
-
+== VM Setup for Service and Database segmentation
 
 Finally, we made a VM Setup as detailed below to segment the services :
 
@@ -201,7 +206,11 @@ Finally, we made a VM Setup as detailed below to segment the services :
   [al-josso-chauvel-1], [
     - Runs Nginx as a reverse proxy
       - Manages external traffic
+      - Manages SSL
       - Directs requests to internal services
+      - Direct traffic based on subdomain
+      - Provides basic HTTP authentication for added security.
+
     - Hugo
     - Keycloak
   ],
@@ -210,29 +219,31 @@ Finally, we made a VM Setup as detailed below to segment the services :
   ],
 )
 
-== Service Placement and Deployment (probably at the end)
-
-By using Docker Swarm (service placement constraints), we ensured that each service runs well on its designated VM.
-
-== Nginx Configuration for Reverse Proxy and SSL
-
-We used Nginx as a reverse proxy on VM1 to manage SSL and direct traffic based on subdomain. Nginx also provides basic HTTP authentication for added security.
-
 == SSL Certificate Setup with Certbot
 
-To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates. However, the domain name must be entered 3 times in nginx.
+To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates. The domain name must be entered 3 times in nginx.
 
+== Service Configuration
 
-
-== Setting Up Domain Names
+=== Setting Up Domain Names
 
 Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
 
-== Deployment Strategy
-
 To deploy the services for this project, we used Docker Compose for service orchestration. This allowed us to define and manage multi-container applications across the swarm and to simplify scaling of services.
 
-== Service Configuration Overview
+=== Advanced Service : Security with SSO (Keycloak Integration for Authentication)
+
+To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
+
+We couldn't make it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
+
+Here is the Keycloak configuration for Gitea : 
+#figure(image("img1.png"))
+
+Here is the Keycloak configuration for Memos : 
+#figure(image("img2.png", height: 10cm))
+
+You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
 
 === Base services
 
@@ -243,7 +254,10 @@ To deploy the services for this project, we used Docker Compose for service orch
   [*Service (URL)*], [*Configuration*],
 
   [#link("https://esir.aquabx.ovh")[Hugo]], 
-  [Served by the Hugo container on port `1313`],
+  [Served by the Hugo container on port `1313`
+  
+  We customized the hugo.toml file to update the site title and add navigation links to the services to ensure an easy access to the tools. Then, we integrated the Hugo theme lynx as a submodule to improve theme management and make the project repository lighter and more maintainable.
+  ],
 
   [#link("https://keycloak.esir.aquabx.ovh")[Keycloak]], 
   [Authentication management with admin credentials stored in environment variables: `KC_BOOTSTRAP_ADMIN_USERNAME`, `KC_BOOTSTRAP_ADMIN_PASSWORD`],
@@ -287,9 +301,60 @@ To deploy the services for this project, we used Docker Compose for service orch
   [Exposed on port `2222` for SSH],
 )
 
-=== Additionnal notes
+=== Services status
 
-==== Security and maintainability improvements with .env setup
+Here is a table providing the status of all our services :
+
+#table(
+  columns: (auto, auto, auto, auto, auto, auto),
+  inset: 5pt,
+
+  [*Service*], [*Deployed*], [*Configured*], [*Password changed*],[*Functional*],  [*Extra : SSO*],
+
+  [#link("https://www.usememos.com/")[Memos]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+
+  [#link("https://owncloud.com/")[OwnCloud]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+
+  [#link("https://about.gitea.com/")[Gitea]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+
+  [#link("https://mattermost.com/")[Mattermost]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+
+  [#link("https://gohugo.io/")[Hugo]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+
+  [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
+  [Yes],
+  [Yes],
+  [Yes],
+  [Yes],
+  [No],
+)
+
+=== Security and maintainability improvements with .env setup
 
 All credentials were stored in environment variables to prevent exposure in the source code. 
 
@@ -330,27 +395,141 @@ export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
 export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
 ```
 
-==== Redirect HTTP traffic to HTTPS
+=== Redirect HTTP traffic to HTTPS
 
 We configured Nginx to redirect HTTP traffic to HTTPS, ensuring secure communication.
 
-==== Protected administrative endpoints
+=== Protected administrative endpoints
 
 We made a `.htpasswd` a file to protected administrative endpoints with basic authentication.
 
-==== Multi-Service Orchestration
+=== Multi-Service Orchestration
 
 We made a `compose.yml` file to allow independent configuration of each service while enabling centralized orchestration.
 
-= How to access to the services
+== Security Layers and Architecture
+
+=== Security Layers
+
+Concerning security layers, we have :
+
+#table(
+  columns: (auto, auto),
+  align: horizon,
+  table.header(
+    [*Security layer*], [*Functionality*],
+  ),
+  [SSH Access], [
+    - Managed via SSH keys for each VM
+    - To control remote access.
+  ],
+  [SSL with Nginx], [Initially to restrict the connection among all services. Then, we removed it when they were set up.],
+)
+
+=== Architecture
+
+Here is an example of a schema of our microservices architecture that shows all services and their connections. This is example because, as a reminder, all services are distributed across the VMs. We do not know in advance which service is in which VM, except for Nginx, Hugo and Keycloak on the VM1.
+
+```
+                     External Client
+                           |
+                        SSL/TLS
+                           |
+                          SSH
+ __________________________|___________________________
+|                     VPN Network                      |       
+|______________________________________________________| 
+|             _____________|______________             |     
+|            |            VM1             |            |     
+|            |____________________________|            |       
+|            | Nginx (reverse proxy)      |            |            
+|            | Hugo                       |            |         
+|            | Keycloak                   |            | 
+|            | Memos DB                   |            | 
+|            | Mattermost service         |            | 
+|            |____________________________|            |            
+|              /                        \              |              
+|             / SSH                      \ SSH         |
+|  _________ /__________        _________ \__________  |                 
+| |         VM2         |      |         VM3         | |
+| |_____________________|      |_____________________| |              
+| | Vaultwarden Service |      | Owncloud Service    | |          
+| | Gitea service       |      | Owncloud DB         | |
+| | Gitea DB            |      | Vaultwarden DB      | |
+| | Mattermost DB       |      |                     | |
+| | Memos Service       |      |                     | |
+| |_____________________|      |_____________________| |     
+|______________________________________________________|       
+```
+
+== Testing Deployed Services
+
+Once all services were deployed, we conducted a series of tests to ensure that each service was properly accessible and usable through its designated subdomain.
+
+=== Using a Web Browser
+- We manually navigated to each subdomain (e.g., `https://memos.esir.aquabx.ovh`) using different web browsers to verify accessibility.  
+- We observed whether the browser successfully loaded the intended service or displayed any errors such as, among others, `Page Not Found (404)` or `Service Unavailable” (503)`.  
+- We also checked for `HTTPS redirection`, to ensure that entering, for example, `http://gitea.esir.aquabx.ovh` automatically redirected to the secure `https://gitea.esir.aquabx.ovh`.  
+- We confirmed that a valid SSL certificate was applied to each subdomain by checking the padlock symbol in the browser and viewing certificate details to verify proper domain coverage and expiration date.
+
+=== Using Curl
+
+To validate at a deeper level, we executed the following `curl` commands for each subdomain:
+
+==== Basic connectivity test : ``` curl -I https://<service-name>.esir.aquabx.ovh```
+
+This returned an HTTP response headers, which we reviewed for a `200 OK` status, indicating successful connection.
+
+- DNS Resolution Test: ```curl -v https://<service-name>.esir.aquabx.ovh```
+
+The `-v` (for "verbose") option provided detailed information about the DNS resolution process and the TLS handshake. It allows us to confirm that the subdomain correctly resolved to the expected IP address.  
+
+==== Hostname Testing:
+```
+curl --resolve <service-name>.esir.aquabx.ovh:443:<IP-address https://<service-name>.aquabx.ovh
+```
+
+This allowed us to explicitly specify the expected IP address for the subdomain. This test confirmed that the subdomain routed to the correct backend server. This was important to avoid potential DNS misconfiguration.  
+
+==== Direct IP testing:  ```curl -I https://192.168.1.10```
+
+We also tested direct IP address access to verify that the underlying server was reachable. While the service itself resolved successfully, accessing it via its IP address allowed us to ensure the server's network configuration was correct, regardless of DNS.  
+
+==== Verifying No Redirection Errors 
+
+We ensured there were no unexpected redirection loops (e.g., HTTP to HTTP instead of HTTP to HTTPS) or misrouted traffic due to improper Nginx or DNS configuration.
+
+=== Service Functionality Testing
+
+After confirming accessibility, we tested each service's basic functionality to ensure they performed as expected:
+
+==== Core Operations Validation
+
+We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval, and form submission processes). To enhance security, we changed the default credentials for each service.
+
+=== Firewall and Network Response Check (to ensure proper connectivity and security)
+
+==== Firewall rules review
+
+We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to specific IP ranges where necessary.
+
+==== Connectivity Testing:
+
+We used ping to confirmed that traffic reached the server thanks to the command: ```ping <service-name>.esir.aquabx.ovh```  
+
+==== Log Analysis:
+
+We inspected firewall logs for any blocked requests to ensure traffic was not denied.
+
+= Process to use the services
 
 == Prerequisites
 
-To access the services through the web browser, you will need to ensure the following:
+To access the services through the web browser, you will need to ensure the following.
 
 === SSL Certificates
 
-To get SSL, you need to : 
+Ensure SSL certificates are correctly set up, you have to :
 - launch the project as a super administrator (sudo su)
 - launch the container
 - remove the HTTPS part of nginx
@@ -413,209 +592,7 @@ Details
 ```docker-compose -f compose.yml exec <service-name> sh```
 
 Details:
-- Gives you a shell (`sh`) inside the service container.
-
-== Testing Deployed Services
-
-Once all services were deployed, we conducted a series of tests to ensure that each service was properly accessible and usable through its designated subdomain.
-
-=== Using a Web Browser
-- We manually navigated to each subdomain (e.g., `https://memos.esir.aquabx.ovh`) using different web browsers to verify accessibility.  
-- We observed whether the browser successfully loaded the intended service or displayed any errors such as, among others, `Page Not Found (404)` or `Service Unavailable” (503)`.  
-- We also checked for `HTTPS redirection`, to ensure that entering, for example, `http://gitea.esir.aquabx.ovh` automatically redirected to the secure `https://gitea.esir.aquabx.ovh`.  
-- We confirmed that a valid SSL certificate was applied to each subdomain by checking the padlock symbol in the browser and viewing certificate details to verify proper domain coverage and expiration date.
-
-=== Using Curl
-
-To validate at a deeper level, we executed the following `curl` commands for each subdomain:
-
-==== Basic connectivity test : ``` curl -I https://<service-name>.esir.aquabx.ovh```
-
-This returned an HTTP response headers, which we reviewed for a `200 OK` status, indicating successful connection.
-
-- DNS Resolution Test: ```curl -v https://<service-name>.esir.aquabx.ovh```
-
-The `-v` (for "verbose") option provided detailed information about the DNS resolution process and the TLS handshake. It allows us to confirm that the subdomain correctly resolved to the expected IP address.  
-
-==== Hostname Testing:
-```
-curl --resolve <service-name>.esir.aquabx.ovh:443:<IP-address https://<service-name>.aquabx.ovh
-```
-
-This allowed us to explicitly specify the expected IP address for the subdomain. This test confirmed that the subdomain routed to the correct backend server. This was important to avoid potential DNS misconfiguration.  
-
-==== Direct IP testing:  ```curl -I https://192.168.1.10```
-
-We also tested direct IP address access to verify that the underlying server was reachable. While the service itself resolved successfully, accessing it via its IP address allowed us to ensure the server's network configuration was correct, regardless of DNS.  
-
-==== Verifying No Redirection Errors 
-
-We ensured there were no unexpected redirection loops (e.g., HTTP to HTTP instead of HTTP to HTTPS) or misrouted traffic due to improper Nginx or DNS configuration.
-
-=== Service Functionality Testing
-
-After confirming accessibility, we tested each service's basic functionality to ensure they performed as expected:
-
-==== Core Operations Validation
-
-We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval, and form submission processes). To enhance security, we changed the default credentials for each service.
-
-=== Firewall and Network Response Check (to ensure proper connectivity and security)
-
-==== Firewall rules review
-
-We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to specific IP ranges where necessary.
-
-==== Connectivity Testing:
-
-We used ping to confirmed that traffic reached the server thanks to the command: ```ping <service-name>.esir.aquabx.ovh```  
-
-==== Log Analysis:
-
-We inspected firewall logs for any blocked requests to ensure traffic was not denied.
-
-== Hugo Configuration Customization
-
-We customized the hugo.toml file to update the site title and add navigation links to the services to ensures an easy access to the tools. Then, we integrated the Hugo theme lynx as a submodule to improve theme management and make the project repository lighter and more maintainable.
-
-#pagebreak()
-= Part 3 : Advanced services
-
-== Security with SSO : Keycloak Integration for Authentication
-
-To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition permits to centralize identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
-
-We couldn't make it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
-
-Here is the Keycloak configuration for Gitea : 
-#figure(image("img1.png"))
-
-Here is the Keycloak configuration for Memos : 
-#figure(image("img2.png", height: 10cm))
-
-You can find in this same folder a video that explains how to configure keycloak. It is named `demo_config_keycloak.mp4`.
-
-== Load balancing, Stress Testing
-
-As mentionned above, we made load balancing thanks to Docker Swarm.
-
-== Monitoring, downtime notifications
-
-Not done.
-
-== User Management : openldap
-
-Not done.
-
-#pagebreak()
-= Services status
-
-Here is a table providing the status of all our services :
-
-#table(
-  columns: (auto, auto, auto, auto, auto, auto),
-  inset: 5pt,
-
-  [*Service*], [*Deployed*], [*Configured*], [*Password changed*],[*Functional*],  [*Extra : SSO*],
-
-  [#link("https://www.usememos.com/")[Memos]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-
-  [#link("https://owncloud.com/")[OwnCloud]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [No],
-
-  [#link("https://about.gitea.com/")[Gitea]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-
-  [#link("https://mattermost.com/")[Mattermost]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [No],
-
-  [#link("https://gohugo.io/")[Hugo]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [No],
-
-  [#link("https://www.vaultwarden.net/")[Vaultwarden]], 
-  [Yes],
-  [Yes],
-  [Yes],
-  [Yes],
-  [No],
-)
-
-#pagebreak()
-= Security Layers and Architecture
-
-== Security Layers
-
-Concerning security layers, we have :
-
-#table(
-  columns: (auto, auto),
-  align: horizon,
-  table.header(
-    [*Security layer*], [*Functionality*],
-  ),
-  [SSH Access], [
-    - Managed via SSH keys for each VM
-    - To control remote access.
-  ],
-  [SSL with Nginx], [Initially to restrict the connection among all services. Then, we removed it when they were set up.],
-)
-
-== Architecture
-
-Here is an example of a schema of our microservices architecture that shows all services and their connections. This is example because, as a reminder, all services are distributed across the VMs. We do not know in advance which service is in which VM, except for Nginx, Hugo and Keycloak on the VM1.
-
-```
-                     External Client
-                           |
-                        SSL/TLS
-                           |
-                          SSH
- __________________________|___________________________
-|                     VPN Network                      |       
-|______________________________________________________| 
-|             _____________|______________             |     
-|            |            VM1             |            |     
-|            |____________________________|            |       
-|            | Nginx (reverse proxy)      |            |            
-|            | Hugo                       |            |         
-|            | Keycloak                   |            | 
-|            | Memos DB                   |            | 
-|            | Mattermost service         |            | 
-|            |____________________________|            |            
-|              /                        \              |              
-|             / SSH                      \ SSH         |
-|  _________ /__________        _________ \__________  |                 
-| |         VM2         |      |         VM3         | |
-| |_____________________|      |_____________________| |              
-| | Vaultwarden Service |      | Owncloud Service    | |          
-| | Gitea service       |      | Owncloud DB         | |
-| | Gitea DB            |      | Vaultwarden DB      | |
-| | Mattermost DB       |      |                     | |
-| | Memos Service       |      |                     | |
-| |_____________________|      |_____________________| |     
-|______________________________________________________|       
-```
+- Gives you a shell (`sh`) inside the service container
 
 
 #pagebreak()
