@@ -496,23 +496,15 @@ We ensured there were no unexpected redirection loops (e.g., HTTP to HTTP instea
 
 === Service Functionality Testing
 
-After confirming accessibility, we tested each service's basic functionality to ensure they performed as expected:
-
-==== Core Operations Validation
-
-We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval and form submission processes). To enhance security, we changed the default credentials for each service.
+After confirming accessibility, we tested each service's basic functionality to ensure they performed as expected. To do that, We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval and form submission processes). To enhance security, we changed the default credentials for each service.
 
 === Firewall and Network Response Check (to ensure proper connectivity and security)
 
-==== Firewall rules review
-
-We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to the specific IP ranges.
-
-==== Connectivity Testing:
+==== Connectivity Testing
 
 We used ping to confirmed that traffic reached the server thanks to the command: ```ping <service-name>.esir.aquabx.ovh```  
 
-==== Log Analysis:
+==== Log Analysis
 
 We inspected firewall logs for any blocked requests to ensure traffic was not denied.
 
