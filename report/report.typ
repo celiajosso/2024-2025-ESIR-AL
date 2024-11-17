@@ -218,7 +218,7 @@ Finally, we set up the VMs as detailed below to segment the services:
   ],
 )
 
-== SSL Certificate Setup with Certbot
+== SSL Certificate Setup with acme.sh
 
 To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed in a Docker container. It makes updating certificates easy. The domain name must be entered 3 times in nginx.
 
@@ -234,7 +234,7 @@ To deploy the services for this project, we used Docker Compose for service orch
 
 To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition allows centralizing identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
 
-We could not implement it on the other services because, in some of them, it was really annoying and on the others, it was not free (for example on Mattermost).
+We could not implement it on the other services because, in some of them, it was not possible (Vaultwarden) and on the others, it was not free (for example on Mattermost).
 
 Here is the Keycloak configuration for Gitea: 
 #figure(image("img1.png"))
@@ -265,39 +265,33 @@ You can find in this same folder a video that explains how to configure keycloak
 === Services
 
 #table(
-  columns: (auto, auto, auto, auto),
+  columns: (auto, auto, auto),
   inset: 5pt,
 
-  [*Service (URL)*], [*Database Configuration*], [*Persistent Storage*], [*Dependencies*],
+  [*Service (URL)*], [*Database Configuration*], [*Persistent Storage*],
 
   [#link("https://vaultwarden.esir.aquabx.ovh")[Vaultwarden]], 
   [PostgreSQL: `db-vaultwarden`],
-  [Vaultwarden data: `vaultwarden-volume`
   
-  Database data: `db-vaultwarden-volume`],
-  [Depends on `db-vaultwarden`],
+  [Database data: `db-vaultwarden-volume`],
 
   [#link("https://owncloud.esir.aquabx.ovh")[OwnCloud]], 
   [PostgreSQL: `db-owncloud`],
   [OwnCloud data: `owncloud-volume`],
-  [N/A],
 
   [#link("https://memos.esir.aquabx.ovh")[Memos]], 
   [PostgreSQL: `db-memos`],
   [Memos data: `memos-volume`],
-  [N/A],
 
   [#link("https://mattermost.esir.aquabx.ovh")[Mattermost]], 
   [PostgreSQL: `db-mattermost`],
   [Mattermost data: `mattermost-volume`],
-  [N/A],
 
   [#link("https://gitea.esir.aquabx.ovh")[Gitea]], 
   [PostgreSQL: `db-gitea`],
   [Gitea repository data: `gitea1-volume`
   
   Gitea configuration data: `gitea2-volume`],
-  [Exposed on port `2222` for SSH],
 )
 
 === Services status
@@ -394,6 +388,8 @@ export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
 export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
 ```
 
+A template file is provided at the root of the repository.
+
 === Redirect HTTP traffic to HTTPS
 
 We configured Nginx to redirect HTTP traffic to HTTPS, ensuring secure communication.
@@ -405,7 +401,7 @@ We made a `.htpasswd` a file to protected administrative endpoints with basic au
 === Multi-Service Orchestration
 
 We made a `compose.yml` file to allow independent configuration of each service while enabling centralized orchestration.
-
+#pagebreak()
 == Security Layers and Architecture
 
 === Security Layers
@@ -460,7 +456,7 @@ Here is an example of a schema of our microservices architecture that shows all 
 | |_____________________|      |_____________________| |     
 |______________________________________________________|       
 ```
-
+#pagebreak()
 == Testing Deployed Services
 
 Once all services were deployed, we conducted a series of tests to ensure that each service was properly accessible and usable through its designated subdomain.
@@ -531,11 +527,10 @@ To access the services through the web browser, you will need to ensure the foll
 
 Ensure SSL certificates are correctly set up, you have to:
 - launch the project as a super administrator (sudo su)
-- launch the container
 - remove the HTTPS part of nginx
-- restart nginx
-- relaunch acmesh.sh
-- put back the https part
+- launch the docker stack
+- launch acmesh.sh
+- put back the https part in the nginx config
 - restart nginx
 
 === Docker Containers Running
@@ -547,7 +542,7 @@ Ensure all the Docker containers for services like Vaultwarden, Mattermost, OwnC
 === Starting All Services 
 
 ```
-docker-compose -f compose.yml up -d
+source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
 ```
 
 Details: 
@@ -557,50 +552,47 @@ Details:
 === Stopping Services
 
 ```
-docker-compose -f compose.yml down
+docker stack rm stackdemo
 ```
 
 Details: 
-- Stops and removes all the containers, networks and volumes defined in the `compose.yml` and the included files.
+- Stops and removes all the containers and networks defined in the `compose.yml` and the included files.
 
 === Viewing Logs
 
 ```
-docker-compose -f compose.yml logs
+docker service logs <service-container-name>
 ```
 
-Details: 
-- To see the logs for a specific service: ``` docker-compose -f compose.yml logs <service-name>```
+In order to see the logs of a specific container.
+
+The <service-container-name> can be retrieved with `docker service ls`
 
 === Checking the Status of Services
 
 ```
-docker-compose -f compose.yml ps
+docker service ps <service-container-name>
 ```
 
 Details:
-- Show the status of each service container.
+- Show the status the provided container.
+
+The <service-container-name> can be retrieved with `docker service ls`
 
 === Building Services
 
-```
-docker-compose -f compose.yml build
-```
-
-Details 
-- If you need to build the services (e.g., if you're modifying Dockerfiles or want to rebuild images)
-- Then, you can start the services with the `up` command as mentioned above.
+Same as the Starting All Services part.
 
 === Accessing Containers
 
 ```
-docker-compose -f compose.yml exec <service-name> sh
+docker container exec <service-container-fullname> <command>
 ```
 
 Details:
 - Gives you a shell (`sh`) inside the service container
 
-
+The <service-container-fullname> can be retrieved with `docker service ps` (in the NAMES column).
 #pagebreak()
 = Demonstration
 

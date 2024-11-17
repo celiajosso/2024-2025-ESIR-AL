@@ -11,9 +11,6 @@ services:
     volumes:
       - gitea1-volume:/var/lib/gitea
       - gitea2-volume:/etc/gitea
-    ports:
-      - "2222:2222"
-
   db-gitea:
     image: postgres:17-alpine
 
