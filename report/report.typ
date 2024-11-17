@@ -569,18 +569,18 @@ docker-compose -f compose.yml logs
 ```
 
 Details: 
-- To see the logs for a specific service: ```docker-compose -f compose.yml logs <service-name>```
+- To see the logs for a specific service: ``` docker-compose -f compose.yml logs <service-name>```
 
 === Checking the Status of Services
 
-```docker-compose -f compose.yml ps```
+``` docker-compose -f compose.yml ps```
 
 Details:
 - Show the status of each service container.
 
 === Building Services
 
-```docker-compose -f compose.yml build```
+``` docker-compose -f compose.yml build```
 
 Details 
 - If you need to build the services (e.g., if you're modifying Dockerfiles or want to rebuild images)
@@ -588,7 +588,7 @@ Details
 
 === Accessing Containers
 
-```docker-compose -f compose.yml exec <service-name> sh```
+``` docker-compose -f compose.yml exec <service-name> sh```
 
 Details:
 - Gives you a shell (`sh`) inside the service container
