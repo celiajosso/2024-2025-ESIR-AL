@@ -105,9 +105,9 @@
 #pagebreak()
 = Introduction
 
-For this work, we are asked to develop and deploy the "ESIR-as-a-Service" project. It has to be designed to provide a digital platform for academic and administrative services. The project's mission is to streamline operations within the ESIR school, to let students, teachers, and administration interact easily within multiple services.
+For this work, we are asked to develop and deploy the "ESIR-as-a-Service" project. It has to be designed to provide a digital platform for academic and administrative services. The project's mission is to streamline operations within the ESIR school, to let students, teachers and administration interact easily within multiple services.
 
-Our primary objective is to deliver a reliable software solution that adheres to established development standards and best practices to ensure maintainability, security, and usability. To achieve this, the project will follow modern tools and methodologies which will be mentioned below.
+Our primary objective is to deliver a reliable software solution that adheres to established development standards and best practices to ensure maintainability, security and usability. To achieve this, the project will follow modern tools and methodologies which will be mentioned below.
 
 The repository for this project is hosted at this #link("https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024")[GitLab link].
 
@@ -124,7 +124,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [Note-Taking], 
   [#link("https://www.usememos.com/")[Memos]], 
-  [It is simple to use thanks to its markdown-based note-taking interface, and it is lightweight],
+  [It is simple to use thanks to its markdown-based note-taking interface and it is lightweight],
 
   [File Synchronization], 
   [#link("https://owncloud.com/")[OwnCloud]], 
@@ -132,7 +132,7 @@ Here are the services we selected for the features based on our startup’s requ
 
   [Source Code Management], 
   [#link("https://about.gitea.com/")[Gitea]], 
-  [Initially, we considered GitLab for its extensive features, but Gitea's is more lightweight. Furthermore, it is open-source, easy to set up, and supports Git-based version control.],
+  [Initially, we considered GitLab for its extensive features, but Gitea's is more lightweight. Furthermore, it is open-source, easy to set up and supports Git-based version control.],
 
   [Instant Messaging/Chat], 
   [#link("https://mattermost.com/")[Mattermost]], 
@@ -177,7 +177,7 @@ So, we started by logging on to the VM administration platform. Then, we created
 
 == Setting up Docker Swarm
 
-To manage the services across multiple VMs, we initialized Docker Swarm. The swarm is managed by VM1, and we added VM2 and VM3 as worker nodes.
+To manage the services across multiple VMs, we initialized Docker Swarm. The swarm is managed by VM1 and we added VM2 and VM3 as worker nodes.
 
 One of its pros is that Docker Swarm also provides load balancing. This ensures that incoming requests are distributed efficiently across the available nodes in the swarm.
 
@@ -234,7 +234,7 @@ To deploy the services for this project, we used Docker Compose for service orch
 
 To enhance authentication on Gitea and Memos, we added a Keycloak support. This addition allows centralizing identity and access management across the services. Therefore, it simplifies user login and authorization and ensures that the users' environment is secured and easier to use.
 
-We could not implement it on the other services because, in some of them, it was really annoying, and on the others, it was not free (for example on Mattermost).
+We could not implement it on the other services because, in some of them, it was really annoying and on the others, it was not free (for example on Mattermost).
 
 Here is the Keycloak configuration for Gitea: 
 #figure(image("img1.png"))
@@ -504,7 +504,7 @@ After confirming accessibility, we tested each service's basic functionality to 
 
 ==== Core Operations Validation
 
-We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval, and form submission processes). To enhance security, we changed the default credentials for each service.
+We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval and form submission processes). To enhance security, we changed the default credentials for each service.
 
 === Firewall and Network Response Check (to ensure proper connectivity and security)
 
@@ -560,7 +560,7 @@ docker-compose -f compose.yml down
 ```
 
 Details: 
-- Stops and removes all the containers, networks, and volumes defined in the `compose.yml` and the included files.
+- Stops and removes all the containers, networks and volumes defined in the `compose.yml` and the included files.
 
 === Viewing Logs
 
@@ -602,8 +602,8 @@ You can find in this same folder brief video or live demo showing the services r
 #pagebreak()
 = Conclusion
 
-In conclusion, our "ESIR-as-a-Service" project successfully provides a  platform designed to streamline academic and administrative processes at ESIR. Through careful selection of services and deployment strategies, we to managed to ensure a scalable, secure, and user-friendly environment. We used Docker Swarm and SSL encryption to manage and secure services efficiently, and we integrated Keycloak to improve authentication across platforms. We segmented the services across virtual machines to ensure effective resource distribution and load balancing. Overall, our project adhered to the instructions.
+In conclusion, our "ESIR-as-a-Service" project successfully provides a  platform designed to streamline academic and administrative processes at ESIR. Through careful selection of services and deployment strategies, we to managed to ensure a scalable, secure and user-friendly environment. We used Docker Swarm and SSL encryption to manage and secure services efficiently and we integrated Keycloak to improve authentication across platforms. We segmented the services across virtual machines to ensure effective resource distribution and load balancing. Overall, our project adhered to the instructions.
 
-In the future, we could improve the platform by making it more scalable and efficient. For example, we could add more microservices for specific features or use tools like Kubernetes to manage services better. We could also set up continuous integration and continuous deployment (CI/CD) pipelines to automate testing, building, and deploying, which would make the platform more reliable and efficient.
+In the future, we could improve the platform by making it more scalable and efficient. For example, we could add more microservices for specific features or use tools like Kubernetes to manage services better. We could also set up continuous integration and continuous deployment (CI/CD) pipelines to automate testing, building and deploying, which would make the platform more reliable and efficient.
 
 Concerning the module, the "Architecture Logicielle" course and the project were very interesting and practical, especially as we approach the end of our studies. It's a great evaluation because it focuses on skills that are directly relevant to our future careers. This is exactly the kind of module we need as we prepare to enter the professional world. However, we believe having more practical sessions would be beneficial, as it would allow us to better understand and absorb the concepts. Although there were already many practical sessions in the module, it would be helpful to have them spread out over a longer period, particularly between the start of the project and the submission deadline. This would help avoid the gap of time without practical sessions before the final submission.
