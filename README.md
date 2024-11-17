@@ -21,7 +21,7 @@ The following table summarizes the chosen services and the reason for their sele
 | Note-Taking             | [Memos](https://www.usememos.com/)              | Lightweight, Markdown-based note-taking interface.                                               |
 | File Synchronization    | [OwnCloud](https://owncloud.com/)               | Secure file synchronization, lightweight setup, self-hosted for privacy.                         |
 | Source Code Management  | [Gitea](https://about.gitea.com/)               | Lightweight, Git-based version control, open-source and easy to set up.                          |
-| Instant Messaging/Chat  | [Mattermost](https://mattermost.com/)           | Scalable, secure chat solution with compatibility on ARM-based devices.                          |
+| Instant Messaging/Chat  | [Mattermost](https://mattermost.com/)           | Scalable, secure chat solution.                          |
 | Content Management      | [Hugo](https://gohugo.io/)                      | Fast static site generation, supports Markdown for simple blog or site creation.                 |
 | Photo Management        | [OwnCloud](https://owncloud.com/)               | Integrated with file synchronization, simplifying deployment.                                    |
 | Password Manager        | [Vaultwarden](https://www.vaultwarden.net/)     | Lightweight, self-hosted fork of Bitwarden for secure password storage and sharing.              |
@@ -60,13 +60,13 @@ Keycloak is used to centralize authentication for services like Gitea and Memos.
 ### Persistent Storage and Dependencies
 Each service is configured with persistent storage and database dependencies.
 
-| **Service**            | **Database**               | **Persistent Storage**              | **Dependencies**          |
-|------------------------|---------------------------|-------------------------------------|---------------------------|
+| **Service**            | **Database**               | **Persistent Storage**              |
+|------------------------|---------------------------|-------------------------------------|
 | Vaultwarden            | PostgreSQL: `db-vaultwarden` | `vaultwarden-volume`               | `db-vaultwarden`          |
-| OwnCloud               | PostgreSQL: `db-owncloud` | `owncloud-volume`                  | N/A                      |
-| Memos                  | PostgreSQL: `db-memos`    | `memos-volume`   | N/A    |
-| Mattermost                  | PostgreSQL: `db-mattermost`    | `mattermost-volume`   | N/A    |
-| Gitea                  | PostgreSQL: `db-gitea`    | `gitea1-volume`, `gitea2-volume`   | Exposed on port `2222`    |
+| OwnCloud               | PostgreSQL: `db-owncloud` | `owncloud-volume`                  | 
+| Memos                  | PostgreSQL: `db-memos`    | `memos-volume`   |
+| Mattermost                  | PostgreSQL: `db-mattermost`    | `mattermost-volume`   | 
+| Gitea                  | PostgreSQL: `db-gitea`    | `gitea1-volume`, `gitea2-volume`  | 
 
 ---
 
