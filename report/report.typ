@@ -120,7 +120,7 @@ Here are the services we selected for the features based on our startup’s requ
   columns: (auto, auto, auto),
   inset: 3pt,
 
-  [*Feature*], [*Chosen Service*], [*Why This Choice?*],
+  [*Feature*], [*Chosen Service*], [*Reason*],
 
   [Note-Taking], 
   [#link("https://www.usememos.com/")[Memos]], 

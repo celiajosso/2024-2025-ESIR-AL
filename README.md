@@ -1,93 +1,92 @@
-# ESIR-as-a-Service-2024
+# ESIR-as-a-Service by Tom CHAUVEL and Célia JOSSO
 
+## Date of return : 17 November 2024
 
+Please find the full report [here](/report/report.pdf)
 
-## Getting started
+## Introduction
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Our ESIR-as-a-Service project aims to provide a platform for academic and administrative services within the ESIR school in Rennes, France. By streamlining operations, the project facilitates easy interaction among students, teachers, and administrative staff across multiple services. The primary goals of this project are reliability, maintainability and security.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+The repository for this project is hosted on [GitLab](https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024).
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+## Selected Services
 
-```
-cd existing_repo
-git remote add origin https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024.git
-git branch -M main
-git push -uf origin main
-```
+The following table summarizes the chosen services and the reason for their selection:
 
-## Integrate with your tools
+| **Feature**              | **Chosen Service**                               | **Reason**                                                                                     |
+|--------------------------|-------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| Note-Taking             | [Memos](https://www.usememos.com/)              | Lightweight, Markdown-based note-taking interface.                                               |
+| File Synchronization    | [OwnCloud](https://owncloud.com/)               | Secure file synchronization, lightweight setup, self-hosted for privacy.                         |
+| Source Code Management  | [Gitea](https://about.gitea.com/)               | Lightweight, Git-based version control, open-source and easy to set up.                          |
+| Instant Messaging/Chat  | [Mattermost](https://mattermost.com/)           | Scalable, secure chat solution with compatibility on ARM-based devices.                          |
+| Content Management      | [Hugo](https://gohugo.io/)                      | Fast static site generation, supports Markdown for simple blog or site creation.                 |
+| Photo Management        | [OwnCloud](https://owncloud.com/)               | Integrated with file synchronization, simplifying deployment.                                    |
+| Password Manager        | [Vaultwarden](https://www.vaultwarden.net/)     | Lightweight, self-hosted fork of Bitwarden for secure password storage and sharing.              |
 
-- [ ] [Set up project integrations](https://gitlab.istic.univ-rennes1.fr/cejosso/esir-as-a-service-2024/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Deployment
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### Prerequisites
+- **Docker**: Install using the `docker_install.bash` script provided.
+- **Virtual Machines**: Created via the ISTIC platform. Details of the VMs are as follows:
 
-## Test and Deploy
+| **VM Name**            | **Password**       | **IP Address**      |
+|------------------------|--------------------|---------------------|
+| `al-josso-chauvel-1`  | `password-vm-1`   | `148.60.11.59`      |
+| `al-josso-chauvel-2`  | `password-vm-2`   | `148.60.11.37`      |
+| `al-josso-chauvel-3`  | `password-vm-3`   | `148.60.11.76`      |
 
-Use the built-in continuous integration in GitLab.
+### Docker Swarm Setup
+- **Initialize Swarm**: Run `docker swarm init` on `VM1`.
+- **Join Workers**: Add `VM2` and `VM3` using the token provided during initialization.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### SSL Configuration
+SSL certificates were set up using `acmesh.sh` for securing all services. Certificates are managed via Docker for easy updates.
 
-***
+---
 
-# Editing this README
+## Service Configuration
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### Domain Names
+Subdomains were created under `aquabx.ovh` for each service (e.g. `https://owncloud.esir.aquabx.ovh`, `https://gitea.esir.aquabx.ovh`).
 
-## Suggestions for a good README
+### Keycloak Integration
+Keycloak is used to centralize authentication for services like Gitea and Memos. Detailed setup instructions and a demo video (`demo_config_keycloak.mp4`) are included in the repository.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### Persistent Storage and Dependencies
+Each service is configured with persistent storage and database dependencies.
 
-## Name
-Choose a self-explaining name for your project.
+| **Service**            | **Database**               | **Persistent Storage**              | **Dependencies**          |
+|------------------------|---------------------------|-------------------------------------|---------------------------|
+| Vaultwarden            | PostgreSQL: `db-vaultwarden` | `vaultwarden-volume`               | `db-vaultwarden`          |
+| OwnCloud               | PostgreSQL: `db-owncloud` | `owncloud-volume`                  | N/A                      |
+| Memos                  | PostgreSQL: `db-memos`    | `memos-volume`   | N/A    |
+| Mattermost                  | PostgreSQL: `db-mattermost`    | `mattermost-volume`   | N/A    |
+| Gitea                  | PostgreSQL: `db-gitea`    | `gitea1-volume`, `gitea2-volume`   | Exposed on port `2222`    |
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Service Status
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+| **Service**   | **Deployed** | **Configured** | **Password Changed** | **Functional** | **Extra: SSO** |
+|---------------|--------------|----------------|-----------------------|----------------|----------------|
+| Memos         | Yes          | Yes            | Yes                  | Yes            | Yes            |
+| OwnCloud      | Yes          | Yes            | Yes                  | Yes            | No             |
+| Gitea         | Yes          | Yes            | Yes                  | Yes            | Yes            |
+| Mattermost    | Yes          | Yes            | Yes                  | Yes            | No             |
+| Hugo          | Yes          | Yes            | Yes                  | Yes            | No             |
+| Vaultwarden   | Yes          | Yes            | Yes                  | Yes            | No             |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+## Security and Environment Variables
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+To enhance security:
+- Credentials are stored in `.env` files to avoid exposure in source code.
+- Deployment uses a single command:
+```bash
+source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
