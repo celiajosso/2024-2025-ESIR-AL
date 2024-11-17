@@ -188,7 +188,7 @@ sudo docker swarm join --token
 SWMTKN-1-66r6d1lzzn8x1qfw1cvvzmt8se422zkij0pqkmjyuh35fscznk-6d2keacfuxbhcknf55sbd2dkb 148.60.11.59:2377
 ```
 
-In addition, we used Docker Compose for service orchestration. This allowed us to define and manage multi-container applications across the swarm and to simplify scaling of services.
+
 
 Finally, we made a VM Setup as detailed below to segment the services :
 
@@ -222,6 +222,134 @@ We used Nginx as a reverse proxy on VM1 to manage SSL and direct traffic based o
 
 To secure the services with SSL, we used `acmesh.sh` to generate certificates. The configuration is managed by in a Docker container. It makes it easy to update certificates. However, the domain name must be entered 3 times in nginx.
 
+
+
+== Setting Up Domain Names
+
+Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
+
+== Deployment Strategy
+
+To deploy the services for this project, we used Docker Compose for service orchestration. This allowed us to define and manage multi-container applications across the swarm and to simplify scaling of services.
+
+== Service Configuration Overview
+
+=== Base services
+
+#table(
+  columns: (auto, auto),
+  inset: 5pt,
+
+  [*Service (URL)*], [*Configuration*],
+
+  [#link("https://esir.aquabx.ovh")[Hugo]], 
+  [Served by the Hugo container on port `1313`],
+
+  [#link("https://keycloak.esir.aquabx.ovh")[Keycloak]], 
+  [Authentication management with admin credentials stored in environment variables: `KC_BOOTSTRAP_ADMIN_USERNAME`, `KC_BOOTSTRAP_ADMIN_PASSWORD`],
+)
+
+=== Services
+
+#table(
+  columns: (auto, auto, auto, auto),
+  inset: 5pt,
+
+  [*Service (URL)*], [*Database Configuration*], [*Persistent Storage*], [*Dependencies*],
+
+  [#link("https://vaultwarden.esir.aquabx.ovh")[Vaultwarden]], 
+  [PostgreSQL: `db-vaultwarden`],
+  [Vaultwarden data: `vaultwarden-volume`
+  
+  Database data: `db-vaultwarden-volume`],
+  [Depends on `db-vaultwarden`],
+
+  [#link("https://owncloud.esir.aquabx.ovh")[OwnCloud]], 
+  [PostgreSQL: `db-owncloud`],
+  [OwnCloud data: `owncloud-volume`],
+  [N/A],
+
+  [#link("https://memos.esir.aquabx.ovh")[Memos]], 
+  [PostgreSQL: `db-memos`],
+  [Memos data: `memos-volume`],
+  [N/A],
+
+  [#link("https://mattermost.esir.aquabx.ovh")[Mattermost]], 
+  [PostgreSQL: `db-mattermost`],
+  [Mattermost data: `mattermost-volume`],
+  [N/A],
+
+  [#link("https://gitea.esir.aquabx.ovh")[Gitea]], 
+  [PostgreSQL: `db-gitea`],
+  [Gitea repository data: `gitea1-volume`
+  
+  Gitea configuration data: `gitea2-volume`],
+  [Exposed on port `2222` for SSH],
+)
+
+=== Additionnal notes
+
+==== Security and maintainability improvements with .env setup
+
+All credentials were stored in environment variables to prevent exposure in the source code. 
+
+To do that, we made a .env setup to improve the security by externalizing credentials from the code.
+
+Therefore, we can use environment variables in the Docker Compose files like `${GITEA_POSTGRES_USER}` `${GITEA_POSTGRES_PASSWORD}` to improve security and maintainability.
+
+This new feature permits us to update the deployment process by typing the following command : 
+```
+source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
+```
+
+_Remark: You can chose the stack name as you prefer (here it is set to stackdemo)_ 
+
+This command loads the `.env` file before deploying. Furthermore, it converts the docker compose file format into a readable one for the Stack. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
+
+Here is an example of a .env file :
+
+```
+export DOMAIN=esir.aquabx.ovh
+
+export GITEA_POSTGRES_USER=gitea-user
+export GITEA_POSTGRES_PASSWORD=gitea-password
+
+export MATTERMOST_POSTGRES_USER=mmuser
+export MATTERMOST_POSTGRES_PASSWORD=mmuser_password
+
+export MEMOS_POSTGRES_USER=memos-user
+export MEMOS_POSTGRES_PASSWORD=memos-password
+
+export OWNCLOUD_POSTGRES_USER=owncloud-user
+export OWNCLOUD_POSTGRES_PASSWORD=owncloud-password
+
+export VAULTWARDEN_POSTGRES_USER=vaultwarden-user
+export VAULTWARDEN_POSTGRES_PASSWORD=vaultwarden-password
+
+export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
+export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
+```
+
+==== Redirect HTTP traffic to HTTPS
+
+We configured Nginx to redirect HTTP traffic to HTTPS, ensuring secure communication.
+
+==== Protected administrative endpoints
+
+We made a `.htpasswd` a file to protected administrative endpoints with basic authentication.
+
+==== Multi-Service Orchestration
+
+We made a `compose.yml` file to allow independent configuration of each service while enabling centralized orchestration.
+
+= How to access to the services
+
+== Prerequisites
+
+To access the services through the web browser, you will need to ensure the following:
+
+=== SSL Certificates
+
 To get SSL, you need to : 
 - launch the project as a super administrator (sudo su)
 - launch the container
@@ -231,9 +359,61 @@ To get SSL, you need to :
 - put back the https part
 - restart nginx
 
-== Setting Up Domain Names
+=== Docker Containers Running
 
-Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
+Ensure all the Docker containers for services like Vaultwarden, Mattermost, OwnCloud, Gitea, etc., are up and running.
+
+== Commands Reminder
+
+=== Starting All Services 
+
+```
+docker-compose -f compose.yml up -d
+```
+
+Details : 
+- Uses the `compose.yml` file (which includes other files like `compose.gitea.yml`, etc...).
+- Starts all services in detached mode (`-d`), so they will run in the background.
+
+=== Stopping Services
+
+```
+docker-compose -f compose.yml down
+```
+
+Details : 
+- Stops and removes all the containers, networks, and volumes defined in the `compose.yml` and the included files.
+
+=== Viewing Logs
+
+```
+docker-compose -f compose.yml logs
+```
+
+Details : 
+- To see the logs for a specific service : ```docker-compose -f compose.yml logs <service-name>```
+
+=== Checking the Status of Services
+
+```docker-compose -f compose.yml ps```
+
+Details :
+- Show the status of each service container.
+
+=== Building Services
+
+```docker-compose -f compose.yml build```
+
+Details 
+- If you need to build the services (e.g., if you're modifying Dockerfiles or want to rebuild images)
+- Then, you can start the services with the `up` command as mentioned above.
+
+=== Accessing Containers
+
+```docker-compose -f compose.yml exec <service-name> sh```
+
+Details:
+- Gives you a shell (`sh`) inside the service container.
 
 == Testing Deployed Services
 
@@ -326,46 +506,6 @@ Not done.
 == User Management : openldap
 
 Not done.
-
-#pagebreak()
-= Security and maintainability improvements with .env setup
-
-We made a .env setup to improve the security by externalizing credentials from the code.
-
-Therefore, we can use environment variables in the Docker Compose files like `${GITEA_POSTGRES_USER}` `${GITEA_POSTGRES_PASSWORD}` to improve security and maintainability.
-
-This new feature permits us to update the deployment process by typing the following command : 
-```
-source .env && docker stack deploy -c <(docker compose config | (sed "/published:/s/\"//g") | (sed "/^name:/d")) stackdemo
-```
-
-_Remark: You can chose the stack name as you prefer (here it is set to stackdemo)_ 
-
-This command loads the `.env` file before deploying. Furthermore, it converts the docker compose file format into a readable one for the Stack. This allows us to optimize compatibility for stack deployment and to simplify deploying with environment variables.
-
-Here is an example of a .env file :
-
-```
-export DOMAIN=esir.aquabx.ovh
-
-export GITEA_POSTGRES_USER=gitea-user
-export GITEA_POSTGRES_PASSWORD=gitea-password
-
-export MATTERMOST_POSTGRES_USER=mmuser
-export MATTERMOST_POSTGRES_PASSWORD=mmuser_password
-
-export MEMOS_POSTGRES_USER=memos-user
-export MEMOS_POSTGRES_PASSWORD=memos-password
-
-export OWNCLOUD_POSTGRES_USER=owncloud-user
-export OWNCLOUD_POSTGRES_PASSWORD=owncloud-password
-
-export VAULTWARDEN_POSTGRES_USER=vaultwarden-user
-export VAULTWARDEN_POSTGRES_PASSWORD=vaultwarden-password
-
-export KC_BOOTSTRAP_ADMIN_USERNAME=admin-keycloak
-export KC_BOOTSTRAP_ADMIN_PASSWORD=admin-keycloak
-```
 
 #pagebreak()
 = Services status
