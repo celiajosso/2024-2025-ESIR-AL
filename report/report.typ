@@ -235,14 +235,64 @@ To get SSL, you need to :
 
 Using an existing domain from Tom (`aquabx.ovh`), we created subdomains for each service. Subdomains such as `owncloud.esir.aquabx.ovh` and `gitea.esir.aquabx.ovh` allow us to access each service independently while keeping traffic encrypted through SSL.
 
-== Testing Deployed Services (to develop)
+== Testing Deployed Services
 
-Once all services were deployed, we conducted a series of tests:
-- We ensured each service was accessible through its designated subdomain.
-- We confirmed that the SSL certificate was correctly applied on each subdomain.
-- We verified that Nginx correctly routed traffic based on the subdomains
-- For each service, we verified that basic functionality were performed to confirm database connections and core operations.
-- We changed default password before removing the nginx authentication.
+Once all services were deployed, we conducted a series of tests to ensure that each service was properly accessible and usable through its designated subdomain.
+
+=== Using a Web Browser
+- We manually navigated to each subdomain (e.g., `https://memos.esir.aquabx.ovh`) using different web browsers to verify accessibility.  
+- We observed whether the browser successfully loaded the intended service or displayed any errors such as, among others, `Page Not Found (404)` or `Service Unavailable” (503)`.  
+- We also checked for `HTTPS redirection`, to ensure that entering, for example, `http://gitea.esir.aquabx.ovh` automatically redirected to the secure `https://gitea.esir.aquabx.ovh`.  
+- We confirmed that a valid SSL certificate was applied to each subdomain by checking the padlock symbol in the browser and viewing certificate details to verify proper domain coverage and expiration date.
+
+=== Using Curl
+
+To validate at a deeper level, we executed the following `curl` commands for each subdomain:
+
+==== Basic connectivity test : ``` curl -I https://<service-name>.esir.aquabx.ovh```
+
+This returned an HTTP response headers, which we reviewed for a `200 OK` status, indicating successful connection.
+
+- DNS Resolution Test: ```curl -v https://<service-name>.esir.aquabx.ovh```
+
+The `-v` (for "verbose") option provided detailed information about the DNS resolution process and the TLS handshake. It allows us to confirm that the subdomain correctly resolved to the expected IP address.  
+
+==== Hostname Testing:
+```
+curl --resolve <service-name>.esir.aquabx.ovh:443:<IP-address https://<service-name>.aquabx.ovh
+```
+
+This allowed us to explicitly specify the expected IP address for the subdomain. This test confirmed that the subdomain routed to the correct backend server. This was important to avoid potential DNS misconfiguration.  
+
+==== Direct IP testing:  ```curl -I https://192.168.1.10```
+
+We also tested direct IP address access to verify that the underlying server was reachable. While the service itself resolved successfully, accessing it via its IP address allowed us to ensure the server's network configuration was correct, regardless of DNS.  
+
+==== Verifying No Redirection Errors 
+
+We ensured there were no unexpected redirection loops (e.g., HTTP to HTTP instead of HTTP to HTTPS) or misrouted traffic due to improper Nginx or DNS configuration.
+
+=== Service Functionality Testing
+
+After confirming accessibility, we tested each service's basic functionality to ensure they performed as expected:
+
+==== Core Operations Validation
+
+We logged into each service and verified that key operations were functional (ensuring database connections were active and validating user creation, data retrieval, and form submission processes). To enhance security, we changed the default credentials for each service.
+
+=== Firewall and Network Response Check (to ensure proper connectivity and security)
+
+==== Firewall rules review
+
+We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to specific IP ranges where necessary.
+
+==== Connectivity Testing:
+
+We used ping to confirmed that traffic reached the server thanks to the command: ```ping <service-name>.esir.aquabx.ovh```  
+
+==== Log Analysis:
+
+We inspected firewall logs for any blocked requests to ensure traffic was not denied.
 
 == Hugo Configuration Customization
 
