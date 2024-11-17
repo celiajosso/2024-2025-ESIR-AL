@@ -520,6 +520,7 @@ We used ping to confirmed that traffic reached the server thanks to the command:
 
 We inspected firewall logs for any blocked requests to ensure traffic was not denied.
 
+#pagebreak()
 = Process to use the services
 
 == Prerequisites
