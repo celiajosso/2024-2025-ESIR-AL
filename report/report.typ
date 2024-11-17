@@ -506,7 +506,7 @@ We logged into each service and verified that key operations were functional (en
 
 ==== Firewall rules review
 
-We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to specific IP ranges where necessary.
+We verified that the required ports (80 for HTTP and 443 for HTTPS) were open and that access was restricted to the specific IP ranges.
 
 ==== Connectivity Testing:
 
