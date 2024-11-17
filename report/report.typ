@@ -103,11 +103,6 @@
 #show link: underline
 
 #pagebreak()
-
-#highlight("
-Firstly, we made a script, named `docker_install.bash`. It contains the commands provided by Docker to install the CLI. Thanks to it, we did not need to search for these commands everytime. 
-")
-
 = Introduction
 
 For this work, we are asked to develop and deploy the "ESIR-as-a-Service" project. I has to be designed to provide a digital platform for academic and administrative services. The project's mission is to streamline operations within the ESIR school, to let interact students, teachers and administration easily within multiple services.
@@ -158,6 +153,10 @@ Here are the services we selected for the features based on our startup’s requ
 
 #pagebreak()
 = Deployment
+
+== Install Docker
+
+Firstly, we made a script, named `docker_install.bash`. It contains the commands provided by Docker to install the CLI. Thanks to it, we did not need to search for these commands everytime.
 
 == VMs creation
 
